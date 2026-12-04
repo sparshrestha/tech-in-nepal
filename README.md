@@ -106,6 +106,7 @@ Listings are reviewed against the public criteria in the [contribution guide](CO
 - [Gaaubesi Logistics](https://gaaubesi.com/) - GaauBesi Logistics Pvt. Ltd., incorporated in 2021, is a leading logistics solutions provider in Nepal with a focus on speed, safe and reliable nationwide express delivery services to online businesses. Gaaubesi is the first logistics that have a presence in all 77 districts and has 218+ service stations operating all over Nepal.
 - [Kinumna](https://www.kinumna.com/) - Kinumna.com is a young and dynamic online shopping company in Nepal.
 - [Mentors Online Education](https://mentors.com.np/) - education through digitalization
+- [RovixCloud](https://www.rovixcloud.com/) - Web hosting, VPS, cloud servers and domain registration provider based in Kathmandu.
 - [Sparrow SMS](https://sparrowsms.com/) - Bulk SMS Service in Nepal
 
 
