@@ -137,7 +137,7 @@ Listings are reviewed against the public criteria in the [contribution guide](CO
 
 ## Education
 - [Programiz](https://www.programiz.com/) - Learn to program with our beginner-friendly tutorials and examples. Read tutorials, try examples, write code and learn to program.
- 
+- [Saarathi Academy](https://saarathiacademy.com.np/) - Tech academy in Old Baneshwor, Kathmandu. In-person courses in software, AI, data, cloud, security, QA, digital marketing and video editing, in batches of up to 10 students.
 
 ## Facebook Pages Groups
 - [Entrepreneurs for Nepal](https://www.facebook.com/groups/e4nepal/) - Entrepreneurs for Nepal
