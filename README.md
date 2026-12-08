@@ -107,6 +107,7 @@ Listings are reviewed against the public criteria in the [contribution guide](CO
 - [Kinumna](https://www.kinumna.com/) - Kinumna.com is a young and dynamic online shopping company in Nepal.
 - [Mentors Online Education](https://mentors.com.np/) - education through digitalization
 - [RovixCloud](https://www.rovixcloud.com/) - Web hosting, VPS, cloud servers and domain registration provider based in Kathmandu.
+- [Shuvmarg](https://shuvmarg.com/) - Nepal-based online bus ticketing platform for searching intercity routes, comparing bus schedules, selecting seats, and booking tickets online.
 - [Sparrow SMS](https://sparrowsms.com/) - Bulk SMS Service in Nepal
 
 
