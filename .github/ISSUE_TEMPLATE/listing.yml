@@ -7,6 +7,8 @@ body:
       value: |
         Thanks for helping maintain Tech in Nepal. Please read the [contribution guide](https://github.com/sparshrestha/tech-in-nepal/blob/main/CONTRIBUTING.md) before submitting.
 
+        After you submit, a BOT checks request and comments with a preview. If it lists problems, edit and fix your submission. A human maintainer approves and listing goes live.
+
   - type: dropdown
     id: change-type
     attributes:
@@ -19,26 +21,31 @@ body:
       required: true
 
   - type: input
+    id: existing-url
+    attributes:
+      label: Existing listing URL
+      description: For updates and removals only. The URL currently shown for the listing.
+      placeholder: https://example.com/
+
+  - type: input
     id: name
     attributes:
       label: Listing name
+      description: Required for additions and updates.
       placeholder: Example Labs
-    validations:
-      required: true
 
   - type: input
     id: url
     attributes:
       label: Primary URL
-      description: Use a public, stable first-party URL where possible.
+      description: Required for additions and updates. Use a HTTPS URL where possible.
       placeholder: https://example.com/
-    validations:
-      required: true
 
   - type: dropdown
     id: category
     attributes:
       label: Category
+      description: Required for additions and updates.
       options:
         - Software Companies
         - Organization
@@ -56,14 +63,12 @@ body:
         - YouTube Channels
         - ISP Internet Service Providers
         - New category proposal
-    validations:
-      required: true
 
   - type: textarea
     id: description
     attributes:
       label: Proposed description or reason
-      description: For additions and updates, use a short factual description. For removals, explain why.
+      description: For additions and updates, one short factual sentence (10–200 characters, no links). For removals, explain why.
       placeholder: Builds tools for...
     validations:
       required: true

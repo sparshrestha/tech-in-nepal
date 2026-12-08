@@ -1,0 +1,135 @@
+name: Listing intake
+
+# Previews listing requests opened through the issue form, and applies them to
+# README.md when a maintainer comments "/approve". Issue text is untrusted: it
+# reaches the script only through the event file, never through ${{ }} in a shell.
+
+on:
+  issues:
+    types: [opened, edited, reopened]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    name: Preview listing request
+    if: >-
+      github.event_name == 'issues' &&
+      github.event.issue.state == 'open' &&
+      contains(github.event.issue.body, '### Change type')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    concurrency:
+      group: listing-preview-${{ github.event.issue.number }}
+      cancel-in-progress: true
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+
+      - name: Build preview
+        run: node scripts/listing-from-issue.mjs preview
+
+      - name: Post or update preview comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: |
+          comment_id=$(gh api "repos/$REPO/issues/$NUMBER/comments" --paginate \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | contains("<!-- listing-bot:preview -->"))) | .id' \
+            | head -n 1)
+          if [ -n "$comment_id" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$comment_id" -F body=@"$RUNNER_TEMP/listing-comment.md" > /dev/null
+          else
+            gh issue comment "$NUMBER" --repo "$REPO" --body-file "$RUNNER_TEMP/listing-comment.md"
+          fi
+
+  apply:
+    name: Apply approved listing
+    if: >-
+      github.event_name == 'issue_comment' &&
+      !github.event.issue.pull_request &&
+      github.event.issue.state == 'open' &&
+      startsWith(github.event.comment.body, '/approve') &&
+      contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association) &&
+      contains(github.event.issue.body, '### Change type')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      issues: write
+      actions: write
+    concurrency:
+      group: listing-apply
+      cancel-in-progress: false
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+
+      # Uses the issue body as it was when /approve was posted (from the event),
+      # so later edits are not applied without another review.
+      - name: Apply change to README
+        id: change
+        run: node scripts/listing-from-issue.mjs apply
+
+      - name: Validate catalog
+        run: |
+          npm test
+          npm run validate
+
+      - name: Commit and push
+        env:
+          SUMMARY: ${{ steps.change.outputs.summary }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898729+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git commit -m "$SUMMARY" -m "Closes #$NUMBER"
+          git push
+
+      # Pushes made with GITHUB_TOKEN do not trigger push workflows, so start the deploy here.
+      - name: Deploy site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --repo "${{ github.repository }}" --ref main
+
+      - name: Close issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: gh issue close "$NUMBER" --repo "$REPO" --reason completed --comment "$(cat "$RUNNER_TEMP/listing-comment.md")"
+
+      - name: Report failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number }}
+          CHANGE_OUTCOME: ${{ steps.change.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$CHANGE_OUTCOME" = "failure" ] && [ -f "$RUNNER_TEMP/listing-comment.md" ]; then
+            gh issue comment "$NUMBER" --repo "$REPO" --body-file "$RUNNER_TEMP/listing-comment.md"
+          else
+            gh issue comment "$NUMBER" --repo "$REPO" --body "Could not apply this request automatically. See $RUN_URL"
+          fi
