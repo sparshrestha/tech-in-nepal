@@ -41,7 +41,7 @@ test("ignores StarMapper after the catalog", () => {
   assert.deepEqual(validateCatalog(catalog), []);
 });
 
-test("renders item URLs as safe new-tab links", () => {
+test("renders each card as one safe new-tab link", () => {
   const html = renderCard(
     {
       name: "Example Labs",
@@ -54,7 +54,7 @@ test("renders item URLs as safe new-tab links", () => {
   );
   const links = html.match(/<a\b[^>]*>/g) ?? [];
 
-  assert.equal(links.length, 2);
+  assert.equal(links.length, 1);
   for (const link of links) {
     assert.match(link, /href="https:\/\/example\.com\/"/);
     assert.match(link, /target="_blank"/);
@@ -72,11 +72,26 @@ test("renders a warning icon when an automated link check fails", () => {
       domain: "example.com"
     },
     0,
-    true
+    { linkCheckFailed: true }
   );
 
   assert.match(html, /class="listing-card__warning"/);
   assert.match(html, /aria-label="Automated check could not verify this website\. It may still work\."/);
+});
+
+test("marks new listings and collapses cards after the first nine", () => {
+  const item = {
+    name: "example labs",
+    url: "https://example.com/",
+    description: "Builds useful software.",
+    category: "Software Companies",
+    domain: "example.com"
+  };
+
+  assert.match(renderCard(item, 0, { isNew: true }), /<span class="badge">New<\/span>/);
+  assert.match(renderCard(item, 0), /class="monogram" aria-hidden="true">E</);
+  assert.doesNotMatch(renderCard(item, 8), /is-initially-hidden/);
+  assert.match(renderCard(item, 9), /is-initially-hidden/);
 });
 
 test("reports malformed listing rows instead of silently dropping them", () => {

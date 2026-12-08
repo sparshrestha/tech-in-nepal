@@ -16,6 +16,11 @@
   const sections = [...document.querySelectorAll("[data-section]")];
   const categoryFilters = [...document.querySelectorAll("[data-category-filter]")];
   const validCategories = new Set(sections.map((section) => section.id));
+  const overview = document.querySelector("[data-overview]");
+  const directory = document.querySelector("[data-directory]");
+  const toolbar = document.querySelector("[data-toolbar]");
+  const navMenu = document.querySelector("[data-nav-menu]");
+  const searchShortcut = document.querySelector("[data-search-shortcut]");
   let selectedCategory = "";
 
   function setTheme(theme) {
@@ -182,6 +187,7 @@
         : "Not found in any category.";
     }
     clearFilters.hidden = !query && !selectedCategory;
+    if (overview) overview.hidden = isSearching || Boolean(selectedCategory);
     root.classList.toggle("has-search-query", isSearching);
 
     if (query && categoryName) {
@@ -217,17 +223,40 @@
     updateUrl("replace");
   });
 
+  // After a category change, bring the results to the top when they are out of view.
+  function revealResults() {
+    if (!directory || !toolbar) return;
+    const top = directory.getBoundingClientRect().top;
+    if (top < toolbar.getBoundingClientRect().bottom || top > window.innerHeight * 0.6) {
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      directory.scrollIntoView({ block: "start", behavior: reduceMotion ? "auto" : "smooth" });
+    }
+  }
+
   categoryFilters.forEach((filter) => {
     filter.addEventListener("click", (event) => {
       event.preventDefault();
+      if (navMenu) navMenu.open = false;
       const category = filter.dataset.categoryFilter;
-      if (category === selectedCategory) return;
-
-      selectedCategory = category;
-      updateCatalog();
-      updateUrl("push");
+      if (category !== selectedCategory) {
+        selectedCategory = category;
+        updateCatalog();
+        updateUrl("push");
+      }
+      revealResults();
     });
   });
+
+  document.addEventListener("click", (event) => {
+    if (navMenu?.open && !navMenu.contains(event.target)) navMenu.open = false;
+  });
+
+  // Keep scroll-padding in step with the sticky toolbar's height.
+  if (toolbar && "ResizeObserver" in window) {
+    new ResizeObserver(() => {
+      root.style.setProperty("--toolbar-height", `${toolbar.offsetHeight}px`);
+    }).observe(toolbar);
+  }
 
   clearSearch?.addEventListener("click", () => {
     clearAllFilters();
@@ -239,9 +268,17 @@
     const target = event.target;
     const isTyping = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement;
 
-    if (event.key === "/" && !isTyping && !event.metaKey && !event.ctrlKey && !event.altKey) {
+    const slash = event.key === "/" && !isTyping && !event.metaKey && !event.ctrlKey && !event.altKey;
+    const commandK = event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey) && !event.altKey;
+    if (slash || commandK) {
       event.preventDefault();
       searchInput?.focus();
+      searchInput?.select();
+    }
+
+    if (event.key === "Escape" && navMenu?.open) {
+      navMenu.open = false;
+      navMenu.querySelector("summary")?.focus();
     }
 
     if (event.key === "Escape" && document.activeElement === searchInput && searchInput.value) {
@@ -253,6 +290,11 @@
 
   window.addEventListener("popstate", readUrlState);
 
+  if (searchShortcut) {
+    const isApple = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+    searchShortcut.textContent = isApple ? "⌘K" : "Ctrl K";
+  }
+
   document.querySelectorAll("[data-show-more]").forEach((button) => {
     const section = button.closest("[data-section]");
     const count = section.querySelectorAll("[data-card]").length;
@@ -261,7 +303,7 @@
       const expanded = button.getAttribute("aria-expanded") === "true";
       button.setAttribute("aria-expanded", String(!expanded));
       section.classList.toggle("is-expanded", !expanded);
-      button.querySelector("span").textContent = expanded ? `Show all ${count} items` : "Show less";
+      button.querySelector("span").textContent = expanded ? `Show all ${count} listings` : "Show less";
     });
   });
 

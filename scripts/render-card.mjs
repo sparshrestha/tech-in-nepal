@@ -1,3 +1,5 @@
+export const INITIAL_VISIBLE_CARDS = 9;
+
 export function escapeHtml(value) {
   return String(value)
     .replaceAll("&", "&amp;")
@@ -7,12 +9,26 @@ export function escapeHtml(value) {
     .replaceAll("'", "&#39;");
 }
 
-export function renderCard(item, index, linkCheckFailed = false) {
+export function monogram(name) {
+  const letter = String(name).trim().match(/[\p{L}\p{N}]/u)?.[0] ?? "?";
+  return letter.toUpperCase();
+}
+
+export function renderMonogram(name, className = "monogram") {
+  return `<span class="${className}" aria-hidden="true">${escapeHtml(monogram(name))}</span>`;
+}
+
+/**
+ * Renders one listing card. The whole card is a single link to the listing.
+ * options.linkCheckFailed marks a URL the automated check could not verify;
+ * options.isNew adds a "New" badge for recent additions.
+ */
+export function renderCard(item, index, { linkCheckFailed = false, isNew = false } = {}) {
   const searchText = [item.name, item.description, item.category, item.domain]
     .join(" ")
     .toLowerCase();
-  const hiddenClass = index >= 9 ? " is-initially-hidden" : "";
-  const itemUrl = escapeHtml(item.url);
+  const hiddenClass = index >= INITIAL_VISIBLE_CARDS ? " is-initially-hidden" : "";
+  const badge = isNew ? `<span class="badge">New</span>` : "";
   const warning = linkCheckFailed
     ? `
         <span class="listing-card__warning" role="img" aria-label="Automated check could not verify this website. It may still work." title="Automated check could not verify this website. It may still work.">
@@ -22,13 +38,17 @@ export function renderCard(item, index, linkCheckFailed = false) {
 
   return `
     <article class="listing-card${hiddenClass}" data-card data-search="${escapeHtml(searchText)}">
-      <h3 class="listing-card__title">
-        <a href="${itemUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.name)}</a>
-      </h3>
+      <div class="listing-card__head">
+        ${renderMonogram(item.name)}
+        <h3 class="listing-card__title">
+          <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.name)}</a>
+        </h3>
+        ${badge}
+      </div>
       <p class="listing-card__description">${escapeHtml(item.description)}</p>
       <div class="listing-card__meta">
         <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" /><path d="M2 8h12M8 2c2 2 2 10 0 12M8 2c-2 2-2 10 0 12" /></svg>
-        <a href="${itemUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.domain)}</a>${warning}
+        <span class="listing-card__domain">${escapeHtml(item.domain)}</span>${warning}
       </div>
     </article>`;
 }

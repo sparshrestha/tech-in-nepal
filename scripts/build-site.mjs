@@ -3,7 +3,12 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { catalogSummary, parseCatalog, validateCatalog } from "./catalog.mjs";
 import { categoryMeta, renderCategoryIcon } from "./category-meta.mjs";
-import { escapeHtml, renderCard } from "./render-card.mjs";
+import { loadListingDates } from "./listing-dates.mjs";
+import { escapeHtml, INITIAL_VISIBLE_CARDS, renderCard, renderMonogram } from "./render-card.mjs";
+
+const NEW_LISTING_DAYS = 60;
+const RECENT_LISTING_COUNT = 6;
+const monthYear = new Intl.DateTimeFormat("en", { month: "short", year: "numeric", timeZone: "UTC" });
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const outputDirectory = path.join(root, "_site");
@@ -51,21 +56,106 @@ function renderCategoryNav(categories) {
     .join("");
 }
 
-function renderCategorySections(categories, linkStatus) {
+function categoryMetaFor(category) {
+  return (
+    categoryMeta[category.name] ?? {
+      icon: "directory",
+      description: "Community-curated projects and resources connected to Nepal."
+    }
+  );
+}
+
+function categoryFilterAttributes(category) {
+  return `href="?category=${escapeHtml(category.id)}" data-category-filter="${escapeHtml(
+    category.id
+  )}" data-category-name="${escapeHtml(category.name)}"`;
+}
+
+function renderCategoryMenu(categories) {
+  return categories
+    .map(
+      (category) => `
+                <li>
+                  <a class="nav-menu__item" ${categoryFilterAttributes(category)}>
+                    ${renderCategoryIcon(categoryMetaFor(category).icon)}
+                    <span>${escapeHtml(category.name)}</span>
+                    <span class="nav-menu__count">${category.items.length}</span>
+                  </a>
+                </li>`
+    )
+    .join("");
+}
+
+function renderCategoryTiles(categories) {
+  return categories
+    .map((category) => {
+      const count = category.items.length;
+      return `
+              <li>
+                <a class="category-tile" ${categoryFilterAttributes(category)}>
+                  <span class="category-tile__icon">${renderCategoryIcon(categoryMetaFor(category).icon)}</span>
+                  <span class="category-tile__name">${escapeHtml(category.name)}</span>
+                  <span class="category-tile__count">${count} ${count === 1 ? "listing" : "listings"}</span>
+                </a>
+              </li>`;
+    })
+    .join("");
+}
+
+function renderRecentListings(catalog, dates) {
+  if (!dates) return "";
+
+  const recent = catalog.items
+    .map((item) => ({ item, addedOn: dates.addedOn(item.url) }))
+    .filter(({ addedOn }) => addedOn)
+    .sort((a, b) => b.addedOn - a.addedOn)
+    .slice(0, RECENT_LISTING_COUNT);
+  if (recent.length === 0) return "";
+
+  return `
+        <section class="recent" aria-labelledby="recent-heading">
+          <div class="shell">
+            <h2 class="overview__heading" id="recent-heading">Recently added</h2>
+            <ul class="recent__list">
+              ${recent
+                .map(
+                  ({ item, addedOn }) => `
+              <li>
+                <a class="recent__item" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">
+                  ${renderMonogram(item.name)}
+                  <span class="recent__text">
+                    <span class="recent__name">${escapeHtml(item.name)}</span>
+                    <span class="recent__meta">${escapeHtml(item.category)} · ${escapeHtml(monthYear.format(addedOn))}</span>
+                  </span>
+                </a>
+              </li>`
+                )
+                .join("")}
+            </ul>
+          </div>
+        </section>`;
+}
+
+function renderCategorySections(categories, linkStatus, dates, now) {
+  const newSince = now.getTime() - NEW_LISTING_DAYS * 24 * 60 * 60 * 1000;
+
   return categories
     .map((category) => {
       const cards = category.items
-        .map((item, index) => renderCard(item, index, linkStatus.unverifiedUrls.has(item.url)))
+        .map((item, index) => {
+          const addedOn = dates?.addedOn(item.url);
+          return renderCard(item, index, {
+            linkCheckFailed: linkStatus.unverifiedUrls.has(item.url),
+            isNew: Boolean(addedOn && addedOn.getTime() >= newSince)
+          });
+        })
         .join("");
-      const meta = categoryMeta[category.name] ?? {
-        icon: "directory",
-        description: "Community-curated projects and resources connected to Nepal."
-      };
+      const meta = categoryMetaFor(category);
       const showMore =
-        category.items.length > 9
+        category.items.length > INITIAL_VISIBLE_CARDS
           ? `
             <button class="show-more" type="button" data-show-more aria-expanded="false">
-              <span>Show all ${category.items.length} items</span>
+              <span>Show all ${category.items.length} listings</span>
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 6 4.5 4 4.5-4" /></svg>
             </button>`
           : "";
@@ -142,6 +232,9 @@ if (validationErrors.length > 0) {
   throw new Error(`Catalog validation failed:\n${validationErrors.map((error) => `- ${error}`).join("\n")}`);
 }
 
+const listingDates = await loadListingDates(root);
+const buildTime = new Date();
+
 const basePath = normalizeBasePath(process.env.BASE_PATH ?? config.basePath);
 const siteOrigin = (process.env.SITE_ORIGIN ?? config.url).replace(/\/+$/, "");
 const canonicalUrl = joinUrl(siteOrigin, basePath);
@@ -150,10 +243,13 @@ const assetBase = basePath;
 const renderedHtml = replaceTokens(template, {
   ASSET_BASE: escapeHtml(assetBase),
   CANONICAL_URL: escapeHtml(canonicalUrl),
+  CATEGORY_MENU: renderCategoryMenu(catalog.categories),
   CATEGORY_NAV: renderCategoryNav(catalog.categories),
-  CATEGORY_SECTIONS: renderCategorySections(catalog.categories, linkStatus),
+  CATEGORY_SECTIONS: renderCategorySections(catalog.categories, linkStatus, listingDates, buildTime),
+  CATEGORY_TILES: renderCategoryTiles(catalog.categories),
   DESCRIPTION: escapeHtml(config.description),
   OG_IMAGE_URL: escapeHtml(socialImageUrl),
+  RECENT_LISTINGS: renderRecentListings(catalog, listingDates),
   REPOSITORY_URL: escapeHtml(config.repositoryUrl),
   SCRIPT_REVISION: assetRevision(clientScriptSource),
   SITE_TITLE: escapeHtml(config.title),
@@ -161,7 +257,7 @@ const renderedHtml = replaceTokens(template, {
   STRUCTURED_DATA: renderStructuredData(catalog, config, canonicalUrl),
   TOTAL_CATEGORIES: catalog.categories.length,
   TOTAL_LISTINGS: catalog.items.length,
-  YEAR: new Date().getUTCFullYear()
+  YEAR: buildTime.getUTCFullYear()
 });
 
 const publicCatalog = {
