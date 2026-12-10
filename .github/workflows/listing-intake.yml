@@ -71,6 +71,7 @@ jobs:
     permissions:
       contents: write
       issues: write
+      pull-requests: write
       actions: write
     concurrency:
       group: listing-apply
@@ -95,29 +96,64 @@ jobs:
           npm test
           npm run validate
 
-      - name: Commit and push
+      # main is protected, so the change goes through a pull request. The bot
+      # merges it when branch protection allows; otherwise a maintainer merges it.
+      - name: Open pull request
+        id: pr
         env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
           SUMMARY: ${{ steps.change.outputs.summary }}
           NUMBER: ${{ github.event.issue.number }}
         run: |
+          branch="listing/issue-$NUMBER"
           git config user.name "github-actions[bot]"
           git config user.email "41898729+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
           git add README.md
           git commit -m "$SUMMARY" -m "Closes #$NUMBER"
-          git push
+          git push --force origin "HEAD:refs/heads/$branch"
 
-      # Pushes made with GITHUB_TOKEN do not trigger push workflows, so start the deploy here.
+          { cat "$RUNNER_TEMP/listing-comment.md"; printf '\nCloses #%s\n' "$NUMBER"; } > "$RUNNER_TEMP/pr-body.md"
+          url=$(gh pr list --repo "$REPO" --head "$branch" --state open --json url --jq '.[0].url // empty')
+          if [ -z "$url" ]; then
+            url=$(gh pr create --repo "$REPO" --base main --head "$branch" --title "$SUMMARY" --body-file "$RUNNER_TEMP/pr-body.md")
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Merge pull request
+        id: merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          URL: ${{ steps.pr.outputs.url }}
+        run: |
+          if gh pr merge "$URL" --repo "$REPO" --squash --delete-branch; then
+            echo "merged=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "merged=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Merges made with GITHUB_TOKEN do not trigger push workflows, so start the deploy here.
       - name: Deploy site
+        if: steps.merge.outputs.merged == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run deploy.yml --repo "${{ github.repository }}" --ref main
 
-      - name: Close issue
+      - name: Report result
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           NUMBER: ${{ github.event.issue.number }}
-        run: gh issue close "$NUMBER" --repo "$REPO" --reason completed --comment "$(cat "$RUNNER_TEMP/listing-comment.md")"
+          URL: ${{ steps.pr.outputs.url }}
+          MERGED: ${{ steps.merge.outputs.merged }}
+        run: |
+          if [ "$MERGED" = "true" ]; then
+            gh issue comment "$NUMBER" --repo "$REPO" --body-file "$RUNNER_TEMP/listing-comment.md"
+          else
+            gh issue comment "$NUMBER" --repo "$REPO" --body "Opened $URL with this change. It goes live once a maintainer merges it."
+          fi
 
       - name: Report failure
         if: failure()

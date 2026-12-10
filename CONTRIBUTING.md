@@ -17,7 +17,7 @@ If you are not comfortable editing the repository, [open a listing request](http
 
 1. A bot checks the request and comments with the exact README line it would add, change or remove, or with the problems to fix.
 2. If it needs changes, edit the issue. The bot checks it again and updates its comment.
-3. A maintainer comments `/approve`. The bot commits the change to `README.md`, closes the issue and redeploys the site.
+3. A maintainer comments `/approve`. The bot opens a pull request with the change to `README.md`. Once it is merged, the issue closes and the site redeploys.
 
 For updates and removals, fill in **Existing listing URL** with the URL currently listed. Proposals for a new category are handled by a maintainer.
 
