@@ -101,6 +101,7 @@ Listings are reviewed against the public criteria in the [contribution guide](CO
 
 
 ## Online Services
+- [Bardali Creations Pvt. Ltd.](https://bardali.com.np/) - A Nepal-based technology company providing software development, web solutions, and digital technology services.
 - [BooksMandala](https://www.booksmandala.com/) - Online BookShop
 - [Fonepay](https://www.fonepay.com/) - Fonepay is Nepal's first mobile payment network licensed by the Nepal’s central bank as a Payment System Operator (PSO). We are a company under F1Soft Group, a diversified Digital Financial Service (DFS) holding company.
 - [Gaaubesi Logistics](https://gaaubesi.com/) - GaauBesi Logistics Pvt. Ltd., incorporated in 2021, is a leading logistics solutions provider in Nepal with a focus on speed, safe and reliable nationwide express delivery services to online businesses. Gaaubesi is the first logistics that have a presence in all 77 districts and has 218+ service stations operating all over Nepal.
