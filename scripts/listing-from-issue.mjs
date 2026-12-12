@@ -13,6 +13,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   descriptionErrors,
+  issueTitle,
   nameErrors,
   normalizeUrl,
   parseIssueForm,
@@ -163,6 +164,20 @@ export function appliedComment(result) {
   return [`Applied: **${result.summary}** in _${result.category}_.`, diffBlock(result), "The site redeploys in a few minutes. Thank you!"].join("\n\n") + "\n";
 }
 
+// The GitHub form starts every title with "[Listing]: " whatever the change type.
+const GENERATED_TITLE = /^(\[Listing\]|(Add|Update|Remove) listing:)/;
+
+/** Title the issue should have, or null to keep it: a title someone wrote by hand stays. */
+export function retitle(currentTitle, fields, result) {
+  const title = result.summary ?? issueTitle(fields);
+  if (!title || !GENERATED_TITLE.test(currentTitle) || currentTitle.startsWith(title)) return null;
+  return title.replace(/[\r\n]+/g, " ");
+}
+
+async function setOutput(name, value) {
+  if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, `${name}=${value}\n`);
+}
+
 async function main() {
   const mode = process.argv[2];
   if (mode !== "preview" && mode !== "apply") {
@@ -174,11 +189,14 @@ async function main() {
   const readmePath = path.join(root, "README.md");
   const event = JSON.parse(await readFile(process.env.GITHUB_EVENT_PATH, "utf8"));
   const readme = await readFile(readmePath, "utf8");
-  const result = buildChange(parseIssueForm(event.issue.body), readme);
+  const fields = parseIssueForm(event.issue.body);
+  const result = buildChange(fields, readme);
   const commentPath = path.join(process.env.RUNNER_TEMP ?? os.tmpdir(), "listing-comment.md");
 
   if (mode === "preview" || result.errors.length > 0) {
     await writeFile(commentPath, previewComment(result));
+    const title = retitle(event.issue.title, fields, result);
+    if (title) await setOutput("title", title);
     console.log(result.errors.length > 0 ? "Request needs changes." : "Request is ready.");
     if (mode === "apply" && result.errors.length > 0) process.exitCode = 1;
     return;
@@ -186,9 +204,7 @@ async function main() {
 
   await writeFile(readmePath, result.readme);
   await writeFile(commentPath, appliedComment(result));
-  if (process.env.GITHUB_OUTPUT) {
-    await appendFile(process.env.GITHUB_OUTPUT, `summary=${result.summary.replace(/[\r\n]/g, " ")}\n`);
-  }
+  await setOutput("summary", result.summary.replace(/[\r\n]/g, " "));
   console.log(result.summary);
 }
 

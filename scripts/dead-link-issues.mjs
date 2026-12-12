@@ -33,7 +33,7 @@ export function removalIssue(item, { since, reason }) {
     description: `Broken link: ${reason}.`
   });
 
-  return { title: `[Listing]: Remove ${item.name} (broken link)`, body: `${intro}\n\n${request}`, labels: [LABEL] };
+  return { title: `Remove listing: ${item.name} (broken link)`, body: `${intro}\n\n${request}`, labels: [LABEL] };
 }
 
 /** Decides which issues to open and close. `issues` are all past dead-link issues. */

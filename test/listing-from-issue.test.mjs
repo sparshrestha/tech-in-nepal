@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { parseIssueForm } from "../site/assets/listing-rules.js";
-import { buildChange, previewComment } from "../scripts/listing-from-issue.mjs";
+import { buildChange, previewComment, retitle } from "../scripts/listing-from-issue.mjs";
 
 const readme = `## Table of index
 - [Software Companies](#software-companies)
@@ -119,4 +119,20 @@ test("leaves new category proposals to a maintainer", () => {
   const result = buildChange({ ...add, category: "New category proposal" }, readme);
   assert.ok(result.errors[0].startsWith("New categories need a maintainer"));
   assert.match(previewComment(result), /Needs changes/);
+});
+
+test("titles an issue by its change type and keeps titles written by hand", () => {
+  const title = (current, fields) => retitle(current, parseIssueForm(issueBody(fields)), buildChange(parseIssueForm(issueBody(fields)), readme));
+  const remove = { changeType: "Remove a listing", existingUrl: "https://alpha.example.com/", description: "Closed." };
+
+  assert.equal(title("[Listing]: example.com", add), "Add listing: Beta Works");
+  assert.equal(title("[Listing]: ", remove), "Remove listing: Alpha Labs");
+  assert.equal(title("Add listing: Alpha Labs", remove), "Remove listing: Alpha Labs");
+  assert.equal(title("[Listing]: x", { ...remove, existingUrl: "https://www.gone.example.org/a" }), "Remove listing: gone.example.org");
+  assert.equal(title("[Listing]: x", { ...add, changeType: "Update a listing" }), "Update listing: Beta Works");
+
+  assert.equal(title("Add listing: Beta Works", add), null);
+  assert.equal(title("Remove listing: Alpha Labs (broken link)", remove), null);
+  assert.equal(title("Please add my company", add), null);
+  assert.equal(title("[Listing]: x", { changeType: "Add a listing" }), null);
 });

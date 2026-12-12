@@ -168,11 +168,24 @@ export function formatIssueBody(fields) {
     .join("\n");
 }
 
+/** Issue title for a request, for example "Update listing: Example". Null when nothing names it. */
+export function issueTitle({ changeType, name, existingUrl, url }) {
+  const verb = /^(Add|Update|Remove) a listing$/.exec(changeType)?.[1];
+  let subject = cleanText(name);
+  for (const address of [existingUrl, url]) {
+    if (subject) break;
+    try {
+      subject = new URL(address).hostname.replace(/^www\./, "");
+    } catch {
+      // Not a usable address, so try the next one.
+    }
+  }
+  return verb && subject ? `${verb} listing: ${subject.slice(0, 100)}` : null;
+}
+
 /** Link to GitHub's new-issue page with an "Add a listing" request filled in. */
 export function newListingIssueUrl(repositoryUrl, { name, url, category, description }) {
-  const query = new URLSearchParams({
-    title: `[Listing]: ${name}`,
-    body: formatIssueBody({ changeType: "Add a listing", name, url, category, description })
-  });
+  const fields = { changeType: "Add a listing", name, url, category, description };
+  const query = new URLSearchParams({ title: issueTitle(fields), body: formatIssueBody(fields) });
   return `${repositoryUrl}/issues/new?${query}`;
 }

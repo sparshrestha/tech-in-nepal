@@ -40,7 +40,17 @@ jobs:
           node-version: 22
 
       - name: Build preview
+        id: preview
         run: node scripts/listing-from-issue.mjs preview
+
+      - name: Title the issue by change type
+        if: steps.preview.outputs.title
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number }}
+          TITLE: ${{ steps.preview.outputs.title }}
+        run: gh api -X PATCH "repos/$REPO/issues/$NUMBER" -f title="$TITLE" --silent
 
       - name: Post or update preview comment
         env:
