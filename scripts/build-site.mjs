@@ -158,7 +158,7 @@ function renderCategorySections(categories, linkStatus, dates, now) {
         .map((item, index) => {
           const addedOn = dates?.addedOn(item.url);
           return renderCard(item, index, {
-            isBroken: linkStatus.brokenUrls.has(item.url),
+            isBroken: Boolean(linkStatus.failures[item.url]?.reason),
             isNew: Boolean(addedOn && addedOn.getTime() >= newSince)
           });
         })
@@ -246,12 +246,9 @@ const [
 const config = JSON.parse(configSource);
 const catalog = parseCatalog(readme);
 const validationErrors = validateCatalog(catalog);
-const linkStatusSource = process.env.LINK_STATUS_FILE
+const linkStatus = process.env.LINK_STATUS_FILE
   ? JSON.parse(await readFile(process.env.LINK_STATUS_FILE, "utf8"))
-  : { brokenUrls: [] };
-const linkStatus = {
-  brokenUrls: new Set(linkStatusSource.brokenUrls ?? [])
-};
+  : { failures: {} };
 
 if (validationErrors.length > 0) {
   throw new Error(`Catalog validation failed:\n${validationErrors.map((error) => `- ${error}`).join("\n")}`);
@@ -330,6 +327,8 @@ await Promise.all([
   writeFile(path.join(outputDirectory, "index.html"), renderedHtml),
   writeFile(path.join(outputDirectory, "add/index.html"), renderedAddPage),
   writeFile(path.join(outputDirectory, "catalog.json"), `${JSON.stringify(publicCatalog, null, 2)}\n`),
+  // Read back by the next link check to tell how long each link has been broken.
+  writeFile(path.join(outputDirectory, "link-status.json"), `${JSON.stringify(linkStatus, null, 2)}\n`),
   writeFile(path.join(outputDirectory, ".nojekyll"), ""),
   writeFile(
     path.join(outputDirectory, "robots.txt"),

@@ -21,6 +21,10 @@ To add a listing, fill in the [short form](https://tech-in-nepal.sparsh.dev/add/
 
 For updates and removals, fill in **Existing listing URL** with the URL currently listed. Proposals for a new category are handled by a maintainer.
 
+### Dead links
+
+Links are checked every night. When one stays broken for 7 days, the bot opens a removal request labelled `dead-link`. A maintainer comments `/approve` to remove the listing or closes the issue to keep it. If the link recovers, the bot closes the issue.
+
 ## Listing format
 
 Use one Markdown line per listing:

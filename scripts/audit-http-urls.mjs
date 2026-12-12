@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { parseCatalog } from "./catalog.mjs";
-import { isBrokenLink } from "./link-status.mjs";
+import { brokenReason, trackFailures } from "./link-status.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const readme = await readFile(path.join(root, "README.md"), "utf8");
@@ -23,6 +23,21 @@ function describeError(error) {
   }
 
   return error.message;
+}
+
+// The live site carries the previous check's results, so no separate storage is needed.
+async function loadPreviousFailures() {
+  const config = JSON.parse(await readFile(path.join(root, "site.config.json"), "utf8"));
+  const url = `${config.url}${config.basePath}/link-status.json`;
+
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(requestTimeout) });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return (await response.json()).failures ?? {};
+  } catch (error) {
+    console.log(`\nNo previous results from ${url} (${describeError(error)}). Counting starts today.`);
+    return {};
+  }
 }
 
 async function inspectLink(listing) {
@@ -61,7 +76,7 @@ async function inspectLink(listing) {
         listing,
         chain,
         error: response.status >= 300 ? `HTTP ${response.status}` : undefined,
-        broken: isBrokenLink({ status: response.status }),
+        reason: brokenReason({ status: response.status }),
         finalUrl: currentUrl.toString(),
         redirectsToHttps: listing.url.startsWith("http://") && currentUrl.protocol === "https:"
       };
@@ -79,7 +94,7 @@ async function inspectLink(listing) {
       listing,
       chain,
       error: describeError(error),
-      broken: isBrokenLink({ errorCode: error.cause?.code }),
+      reason: brokenReason({ errorCode: error.cause?.code }),
       finalUrl: currentUrl.toString(),
       redirectsToHttps: false
     };
@@ -107,7 +122,7 @@ console.log(`Link audit: checking ${catalog.items.length} listings.`);
 const results = await inspectLinks(catalog.items);
 
 // Check apparently broken links again, so one bad moment does not mark a site as broken.
-const suspects = results.filter((result) => result.broken);
+const suspects = results.filter((result) => result.reason);
 if (suspects.length > 0) {
   await delay(recheckDelay);
   for (const result of await inspectLinks(suspects.map(({ listing }) => listing))) {
@@ -119,8 +134,8 @@ const redirects = results.filter((result) => result.redirectsToHttps);
 const insecure = results.filter(
   (result) => result.listing.url.startsWith("http://") && !result.redirectsToHttps && !result.error
 );
-const broken = results.filter((result) => result.broken);
-const unconfirmed = results.filter((result) => result.error && !result.broken);
+const broken = results.filter((result) => result.reason);
+const unconfirmed = results.filter((result) => result.error && !result.reason);
 
 console.log(`\nRedirects to HTTPS (${redirects.length}):`);
 redirects.forEach(({ listing, finalUrl, chain }) => {
@@ -146,7 +161,11 @@ reportFailures("Could not check, not marked", unconfirmed);
 
 if (outputPath) {
   const status = {
-    brokenUrls: broken.map(({ listing }) => listing.url)
+    failures: trackFailures(
+      results.map(({ listing, reason, error }) => ({ url: listing.url, reason, inconclusive: Boolean(error) })),
+      await loadPreviousFailures(),
+      new Date()
+    )
   };
 
   await writeFile(outputPath, `${JSON.stringify(status, null, 2)}\n`);
