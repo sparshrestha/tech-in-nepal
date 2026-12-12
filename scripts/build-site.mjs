@@ -123,6 +123,7 @@ function renderCategoryTiles(categories) {
                   <span class="category-tile__icon">${renderCategoryIcon(categoryMetaFor(category).icon)}</span>
                   <span class="category-tile__name">${escapeHtml(category.name)}</span>
                   <span class="category-tile__count">${count} ${count === 1 ? "listing" : "listings"}</span>
+                  <svg class="category-tile__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
                 </a>
               </li>`;
     })

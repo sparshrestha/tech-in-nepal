@@ -307,6 +307,12 @@ svg {
   box-shadow: var(--shadow-lift);
 }
 
+.nav-menu__label-phone,
+.nav-menu__heading,
+.nav-menu__more {
+  display: none;
+}
+
 .nav-menu__panel ul {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -655,26 +661,60 @@ svg {
   padding-top: 56px;
 }
 
+/* One panel: each cell draws its right and bottom line, and the panel clips the outer ones. */
 .category-tiles__grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   margin: 0;
   padding: 0;
-  gap: 12px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
   list-style: none;
 }
 
+.category-tiles__grid li {
+  box-shadow: 1px 1px 0 var(--line);
+}
+
 .category-tile {
+  position: relative;
   display: grid;
   height: 100%;
   align-content: start;
   gap: 4px;
   padding: 18px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
   text-decoration: none;
-  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+  transition: background-color 160ms ease;
+}
+
+.category-tile:hover {
+  background: var(--paper-deep);
+}
+
+.category-tile:focus-visible {
+  border-radius: var(--radius-lg);
+  outline-offset: -4px;
+}
+
+.category-tile__arrow {
+  position: absolute;
+  top: 20px;
+  right: 18px;
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+  transition: transform 160ms ease, stroke 160ms ease;
+}
+
+.category-tile:hover .category-tile__arrow {
+  stroke: var(--ink);
+  transform: translateX(3px);
 }
 
 .category-tile__icon {
@@ -706,7 +746,6 @@ svg {
 }
 
 .recent__item:hover,
-.category-tile:hover,
 .listing-card:hover,
 .listing-card:focus-within {
   border-color: var(--line-strong);
@@ -1400,8 +1439,82 @@ mark {
     height: 42px;
   }
 
-  .site-nav > .nav-menu {
+  /* Keep the name, "Add listing" and "Menu" on one line. */
+  .site-header__inner {
+    gap: 10px;
+  }
+
+  .brand {
+    gap: 8px;
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+
+  .site-nav > .add-listing-link {
+    padding-inline: 13px;
+  }
+
+  .nav-menu ~ .theme-toggle,
+  .nav-menu__label-wide {
     display: none;
+  }
+
+  .nav-menu {
+    position: static;
+    order: 1;
+  }
+
+  .nav-menu summary {
+    height: 36px;
+    padding-inline: 12px 8px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    color: var(--ink);
+  }
+
+  .nav-menu__label-phone {
+    display: inline;
+  }
+
+  .nav-menu__panel {
+    top: calc(100% + 8px);
+    right: 0;
+    left: 0;
+    width: auto;
+    max-height: calc(100vh - var(--header-height) - 24px);
+    max-height: calc(100dvh - var(--header-height) - 24px);
+    margin-inline: 12px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .nav-menu__heading {
+    display: block;
+    margin: 6px 10px 4px;
+    color: var(--ink-soft);
+    font-size: 0.8rem;
+    font-weight: 650;
+  }
+
+  .nav-menu__item {
+    min-height: 44px;
+    line-height: 1.25;
+  }
+
+  .nav-menu__more {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+
+  .nav-menu__more button {
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
   }
 
   .hero__layout {
@@ -1469,7 +1582,6 @@ mark {
 
   .category-tiles__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
   }
 
   .category-tile {
@@ -1477,7 +1589,10 @@ mark {
     align-content: center;
     gap: 0 10px;
     padding: 10px;
-    border-radius: 12px;
+  }
+
+  .category-tile__arrow {
+    display: none;
   }
 
   .category-tile__icon {

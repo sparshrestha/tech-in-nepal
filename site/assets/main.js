@@ -1,6 +1,6 @@
 (() => {
   const root = document.documentElement;
-  const themeToggle = document.querySelector("[data-theme-toggle]");
+  const themeToggles = [...document.querySelectorAll("[data-theme-toggle]")];
   const themeColor = document.querySelector('meta[name="theme-color"]');
   const githubLink = document.querySelector("[data-github-repository]");
   const githubStars = document.querySelector("[data-github-stars]");
@@ -34,16 +34,18 @@
       // Theme switching still works when browser storage is unavailable.
     }
     themeColor?.setAttribute("content", theme === "dark" ? "#0f0f0f" : "#ffffff");
-    themeToggle?.setAttribute(
-      "aria-label",
-      theme === "dark" ? "Switch to light theme" : "Switch to dark theme"
-    );
+    const label = theme === "dark" ? "Switch to light theme" : "Switch to dark theme";
+    for (const toggle of themeToggles) {
+      const text = toggle.querySelector("[data-theme-label]");
+      if (text) text.textContent = label;
+      else toggle.setAttribute("aria-label", label);
+    }
   }
 
   setTheme(root.dataset.theme === "dark" ? "dark" : "light");
 
-  themeToggle?.addEventListener("click", () => {
-    setTheme(root.dataset.theme === "dark" ? "light" : "dark");
+  themeToggles.forEach((toggle) => {
+    toggle.addEventListener("click", () => setTheme(root.dataset.theme === "dark" ? "light" : "dark"));
   });
 
   async function loadGithubStars() {
@@ -324,6 +326,10 @@
 
   document.addEventListener("click", (event) => {
     if (navMenu?.open && !navMenu.contains(event.target)) navMenu.open = false;
+  });
+
+  navMenu?.querySelector("[data-nav-more]")?.addEventListener("click", (event) => {
+    if (event.target.closest("a")) navMenu.open = false;
   });
 
   // Keep scroll-padding in step with the sticky toolbar's height.

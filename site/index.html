@@ -56,11 +56,20 @@
         <nav class="site-nav" aria-label="Primary navigation">
           <details class="nav-menu" data-nav-menu>
             <summary>
-              Categories
+              <span class="nav-menu__label-wide">Categories</span>
+              <span class="nav-menu__label-phone">Menu</span>
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
             </summary>
             <div class="nav-menu__panel">
+              <p class="nav-menu__heading">Categories</p>
               <ul>{{CATEGORY_MENU}}</ul>
+              <!-- Only on phones, where the header has no room for these. -->
+              <div class="nav-menu__more" data-nav-more>
+                <a class="nav-menu__item" href="#faq">FAQ</a>
+                <a class="nav-menu__item" href="{{REPOSITORY_URL}}" target="_blank" rel="noopener noreferrer">GitHub repository</a>
+                <a class="nav-menu__item" href="{{REPOSITORY_URL}}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Contribution guide</a>
+                <button class="nav-menu__item" type="button" data-theme-toggle><span data-theme-label>Switch theme</span></button>
+              </div>
             </div>
           </details>
           <a
