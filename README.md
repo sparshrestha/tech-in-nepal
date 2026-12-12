@@ -180,15 +180,6 @@ Listings are reviewed against the public criteria in the [contribution guide](CO
 - [WebSurfer Nepal](https://websurfer.com.np/) - WebSurfer Nepal
 - [Worldlink](https://worldlink.com.np/) - Worldlink
 
-## StarMapper
-<a href="https://starmapper.bruniaux.com/sparshrestha/tech-in-nepal">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://starmapper.bruniaux.com/api/map-image/sparshrestha/tech-in-nepal?theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://starmapper.bruniaux.com/api/map-image/sparshrestha/tech-in-nepal?theme=light" />
-    <img alt="StarMapper" src="https://starmapper.bruniaux.com/api/map-image/sparshrestha/tech-in-nepal" />
-  </picture>
-</a>
-
 ## Contributors
 
 Thanks to everyone who has added, fixed or suggested a listing.

@@ -14,7 +14,7 @@ const readme = `## Table of index
 ## Education
 - [Learn Nepal](https://learn.example.com/) - Technology education resources.
 
-## StarMapper
+## Contributors
 `;
 
 function issueBody(fields) {

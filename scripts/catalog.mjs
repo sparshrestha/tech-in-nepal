@@ -57,7 +57,7 @@ export function parseCatalog(markdown) {
         return;
       }
 
-      if (heading === "StarMapper") {
+      if (heading === "Contributors") {
         state = "done";
         currentCategory = null;
         return;

@@ -21,7 +21,7 @@ const validReadme = `
 ## Education
 - [Learn Nepal](https://learn.example.com/path/) - Technology education resources.
 
-## StarMapper
+## Contributors
 `;
 
 test("parses README categories and listings", () => {
@@ -34,7 +34,7 @@ test("parses README categories and listings", () => {
   assert.deepEqual(validateCatalog(catalog), []);
 });
 
-test("ignores StarMapper after the catalog", () => {
+test("stops reading listings at the Contributors heading", () => {
   const catalog = parseCatalog(validReadme);
 
   assert.deepEqual(catalog.categories.map(({ name }) => name), ["Software Companies", "Education"]);
