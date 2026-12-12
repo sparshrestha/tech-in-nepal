@@ -1270,10 +1270,24 @@ mark {
 }
 
 .site-footer {
-  padding-block: 48px 32px;
+  padding-top: 48px;
   border-top: 1px solid var(--line);
   background: var(--paper);
   color: var(--ink);
+}
+
+/* The landscape from the README banner, with one version per theme. */
+.site-footer__scene img {
+  display: block;
+  width: 100%;
+  height: clamp(150px, 20.3vw, 420px);
+  object-fit: cover;
+  object-position: 50% 100%;
+}
+
+:root[data-theme="dark"] .site-footer__scene-light,
+:root[data-theme="light"] .site-footer__scene-dark {
+  display: none;
 }
 
 .site-footer__inner {
@@ -1553,6 +1567,11 @@ mark {
   .contributors,
   .site-footer__copyright {
     grid-column: 1;
+  }
+
+  /* Crop to the part with the sun, the highest peak and a temple. */
+  .site-footer__scene img {
+    object-position: 68% 100%;
   }
 }
 
