@@ -5,6 +5,7 @@ const categoryIconPaths = {
   shield: `<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" /><path d="m9 12 2 2 4-4" />`,
   gamepad: `<path d="M6 11h4M8 9v4M15 12h.01M18 10h.01" /><path d="M17.3 6H6.7a4 4 0 0 0-3.8 2.7l-1.4 4.2A3.9 3.9 0 0 0 5.2 18c1.3 0 2.4-.6 3.1-1.6l.4-.6h6.6l.4.6a3.8 3.8 0 0 0 6.8-3.5l-1.4-4.2A4 4 0 0 0 17.3 6Z" />`,
   shoppingBag: `<path d="M6 8V6a6 6 0 0 1 12 0v2" /><path d="M4 8h16l-1 13H5L4 8Z" />`,
+  gitBranch: `<circle cx="6" cy="5" r="2" /><circle cx="6" cy="19" r="2" /><circle cx="18" cy="7" r="2" /><path d="M6 7v10M18 9a6 6 0 0 1-6 6H9a3 3 0 0 0-3 2" />`,
   globe: `<circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" />`,
   landmark: `<path d="m3 9 9-6 9 6H3ZM4 21h16M6 9v8M10 9v8M14 9v8M18 9v8M5 17h14" />`,
   smartphone: `<rect x="6" y="2" width="12" height="20" rx="2" /><path d="M10 5h4M11 18h2" />`,
@@ -61,6 +62,10 @@ export const categoryMeta = {
   "News Apps": {
     icon: "layoutGrid",
     description: "Apps and digital products that aggregate or deliver news in Nepal."
+  },
+  "Open Source": {
+    icon: "gitBranch",
+    description: "Openly licensed projects built in Nepal or made for Nepali users and developers."
   },
   "Tech News": {
     icon: "newspaper",

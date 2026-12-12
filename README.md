@@ -30,6 +30,7 @@ Listings are reviewed against the public criteria in the [contribution guide](CO
 - [Government Services](#government-services)
 - [Mobile Apps](#mobile-apps)
 - [News Apps](#news-apps)
+- [Open Source](#open-source)
 - [Tech News](#tech-news)
 - [Education](#education)
 - [Facebook Pages Groups](#facebook-pages-groups)
@@ -141,6 +142,8 @@ Listings are reviewed against the public criteria in the [contribution guide](CO
 
 ## News Apps
 - [eparewa](https://www.eparewa.com/) - Nepal's Smartest News Platform, National News Aggregator Powered by AI. A product of Parewa Inc.
+## Open Source
+
 ## Tech News
 - [GadgetByte](https://www.gadgetbytenepal.com/) - Gadgetbyte Nepal is a tech news site providing technology News, reviews, price & more about Smartphone, Laptop, Tablets, Drones, Camera & Apps in Nepal.
 - [TechLekh](https://techlekh.com/) - TechLekh is Nepal’s leading digital tech media company, dedicated to representing the latest ideas and innovations entering the Nepali market. Our goal is to provide a one-stop-shop for in-depth information about the technological activities taking place throughout Nepal.
