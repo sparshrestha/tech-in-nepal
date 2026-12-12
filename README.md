@@ -109,9 +109,8 @@ Listings are reviewed against the public criteria in the [contribution guide](CO
 
 
 ## Government Services
-- [Company Registration](https://camis.ocr.gov.np/) - Register a company, check if a name is free and search existing companies. Run by the Office of the Company Registrar.
+- [Department of Foreign Employment](https://dofe.gov.np/) - Labour permits and information for people going abroad to work, including the FEIMS system.
 - [Driving Licence](https://edlvrs.dotm.gov.np/) - Links to the driving licence system for each of the seven provinces. Run by the Department of Transport Management.
-- [FEIMS](https://feims.dofe.gov.np/) - Foreign Employment Information Management System for people going abroad to work and recruitment agencies.
 - [Hello Sarkar](https://gunaso.opmcm.gov.np/) - Send a complaint or suggestion to the government and track its progress. Run by the Office of the Prime Minister.
 - [Immigration Online Services](https://nepaliport.immigration.gov.np/) - Apply for, extend or convert a visa for Nepal. Run by the Department of Immigration.
 - [Inland Revenue Department](https://ird.gov.np/) - Tax notices, forms and guides, with access to online PAN, VAT and income tax services.
@@ -120,11 +119,10 @@ Listings are reviewed against the public criteria in the [contribution guide](CO
 - [National ID Pre-Enrollment](https://enrollment.donidcr.gov.np/PreEnrollment/) - Fill in National ID card details online before the enrollment visit.
 - [Nepal Government Updates](https://nepal.gov.np/) - Latest notices, tenders and vacancies from ministries in one feed.
 - [Nepal Passport](https://nepalpassport.gov.np/) - Apply for an e-passport and find requirements. Run by the Department of Passports.
-- [Police Clearance](https://opcr.nepalpolice.gov.np/) - Apply online for a police clearance report. Run by Nepal Police.
+- [Office of the Company Registrar](https://ocr.gov.np/) - Company registration, name checks and company search.
 - [Public Service Commission](https://psc.gov.np/) - Lok Sewa Aayog's vacancies, exam schedules, syllabuses and results for government jobs.
 - [SDOC](https://sdoc.gov.np/) - Software Development and Operation Centre, which builds and connects software systems for government agencies.
 - [Social Security Fund](https://ssf.gov.np/) - Contribution-based social security for workers, with information for employers and contributors.
-- [Voter Search](https://voterlist.election.gov.np/) - Look up voter registration details. Run by the Election Commission.
 
 
 ## Mobile Apps
