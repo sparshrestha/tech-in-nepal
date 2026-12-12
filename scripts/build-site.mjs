@@ -193,6 +193,38 @@ function renderCategorySections(categories, linkStatus, dates, now) {
     .join("");
 }
 
+// llms.txt (https://llmstxt.org): a short Markdown map of the site for AI tools.
+function renderLlmsText(catalog, config, siteUrl) {
+  const categories = catalog.categories.map((category) => {
+    const count = category.items.length;
+    return `- [${category.name}](${siteUrl}?category=${category.id}): ${count} ${
+      count === 1 ? "listing" : "listings"
+    }. ${categoryMetaFor(category).description}`;
+  });
+
+  return `# ${config.title}
+
+> ${config.description}
+
+The directory has ${catalog.items.length} listings in ${catalog.categories.length} categories. Each has a name, link and one-line description. Listings are community-maintained and are not endorsements.
+
+## Data
+
+- [Catalog JSON](${siteUrl}catalog.json): every listing, grouped by category
+- [Source list](${config.repositoryUrl}/blob/main/README.md): the same listings in Markdown, and the source of truth
+
+## Categories
+
+${categories.join("\n")}
+
+## Contribute
+
+- [Add a listing](${siteUrl}add/): short form, needs a GitHub account
+- [Contribution guide](${config.repositoryUrl}/blob/main/CONTRIBUTING.md): what can be listed, and how to correct or remove an entry
+- [License](${config.repositoryUrl}/blob/main/LICENSE.md): listings are CC BY 4.0, so credit Tech in Nepal when reusing them; code is MIT
+`;
+}
+
 function renderStructuredData(catalog, config, canonicalUrl) {
   const payload = {
     "@context": "https://schema.org",
@@ -329,6 +361,7 @@ await Promise.all([
   writeFile(path.join(outputDirectory, "catalog.json"), `${JSON.stringify(publicCatalog, null, 2)}\n`),
   // Read back by the next link check to tell how long each link has been broken.
   writeFile(path.join(outputDirectory, "link-status.json"), `${JSON.stringify(linkStatus, null, 2)}\n`),
+  writeFile(path.join(outputDirectory, "llms.txt"), renderLlmsText(catalog, config, canonicalUrl)),
   writeFile(path.join(outputDirectory, ".nojekyll"), ""),
   writeFile(
     path.join(outputDirectory, "robots.txt"),
