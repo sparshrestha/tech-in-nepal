@@ -136,10 +136,18 @@ jobs:
           REPO: ${{ github.repository }}
           URL: ${{ steps.pr.outputs.url }}
         run: |
-          if gh pr merge "$URL" --repo "$REPO" --squash --delete-branch --body "$(git log -1 --format=%b)"; then
+          # GitHub needs a few seconds to work out whether a new pull request can merge.
+          for attempt in 1 2 3; do
+            sleep 5
+            if message=$(gh pr merge "$URL" --repo "$REPO" --merge --delete-branch 2>&1); then break; fi
+            echo "Attempt $attempt: $message"
+          done
+
+          if [ "$(gh pr view "$URL" --repo "$REPO" --json state --jq .state)" = "MERGED" ]; then
             echo "merged=true" >> "$GITHUB_OUTPUT"
           else
             echo "merged=false" >> "$GITHUB_OUTPUT"
+            echo "reason=$(printf '%s' "$message" | tr '\r\n' '  ' | cut -c 1-300)" >> "$GITHUB_OUTPUT"
           fi
 
       # Merges made with GITHUB_TOKEN do not trigger push workflows, so start the deploy here.
@@ -156,11 +164,12 @@ jobs:
           NUMBER: ${{ github.event.issue.number }}
           URL: ${{ steps.pr.outputs.url }}
           MERGED: ${{ steps.merge.outputs.merged }}
+          REASON: ${{ steps.merge.outputs.reason }}
         run: |
           if [ "$MERGED" = "true" ]; then
             gh issue comment "$NUMBER" --repo "$REPO" --body-file "$RUNNER_TEMP/listing-comment.md"
           else
-            gh issue comment "$NUMBER" --repo "$REPO" --body "Opened $URL with this change. It goes live once a maintainer merges it."
+            gh issue comment "$NUMBER" --repo "$REPO" --body "Opened $URL with this change. It goes live once a maintainer merges it. GitHub did not let the bot merge it: $REASON"
           fi
 
       - name: Report failure
