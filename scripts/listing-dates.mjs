@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { normalizeUrl } from "./catalog.mjs";
+import { normalizeUrl } from "../site/assets/listing-rules.js";
 
 const run = promisify(execFile);
 const COMMIT_MARKER = "\u0000commit ";

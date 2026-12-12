@@ -1,6 +1,7 @@
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { DESCRIPTION_MAX } from "../site/assets/listing-rules.js";
 import { catalogSummary, parseCatalog, validateCatalog } from "./catalog.mjs";
 import { categoryMeta, renderCategoryIcon } from "./category-meta.mjs";
 import { loadListingDates } from "./listing-dates.mjs";
@@ -136,6 +137,18 @@ function renderRecentListings(catalog, dates) {
         </section>`;
 }
 
+function renderCategoryChoices(categories) {
+  return categories
+    .map(
+      (category) => `
+            <label class="choice">
+              <input type="radio" name="category" value="${escapeHtml(category.name)}" />
+              <span>${escapeHtml(category.name)}</span>
+            </label>`
+    )
+    .join("");
+}
+
 function renderCategorySections(categories, linkStatus, dates, now) {
   const newSince = now.getTime() - NEW_LISTING_DAYS * 24 * 60 * 60 * 1000;
 
@@ -210,12 +223,24 @@ function replaceTokens(template, tokens) {
   );
 }
 
-const [readme, template, configSource, stylesheetSource, clientScriptSource] = await Promise.all([
+const [
+  readme,
+  template,
+  configSource,
+  stylesheetSource,
+  clientScriptSource,
+  addTemplate,
+  addStylesheetSource,
+  addScriptSource
+] = await Promise.all([
   readFile(path.join(root, "README.md"), "utf8"),
   readFile(path.join(sourceDirectory, "index.html"), "utf8"),
   readFile(path.join(root, "site.config.json"), "utf8"),
   readFile(path.join(sourceDirectory, "assets/catalog.css"), "utf8"),
-  readFile(path.join(sourceDirectory, "assets/main.js"), "utf8")
+  readFile(path.join(sourceDirectory, "assets/main.js"), "utf8"),
+  readFile(path.join(sourceDirectory, "add/index.html"), "utf8"),
+  readFile(path.join(sourceDirectory, "assets/add.css"), "utf8"),
+  readFile(path.join(sourceDirectory, "assets/add.js"), "utf8")
 ]);
 
 const config = JSON.parse(configSource);
@@ -238,26 +263,39 @@ const buildTime = new Date();
 const basePath = normalizeBasePath(process.env.BASE_PATH ?? config.basePath);
 const siteOrigin = (process.env.SITE_ORIGIN ?? config.url).replace(/\/+$/, "");
 const canonicalUrl = joinUrl(siteOrigin, basePath);
+const addPageUrl = joinUrl(siteOrigin, basePath, "add/");
 const socialImageUrl = joinUrl(siteOrigin, basePath, "assets/tech-in-nepal-readme-hero.webp");
 const assetBase = basePath;
-const renderedHtml = replaceTokens(template, {
+const sharedTokens = {
   ASSET_BASE: escapeHtml(assetBase),
+  OG_IMAGE_URL: escapeHtml(socialImageUrl),
+  REPOSITORY_URL: escapeHtml(config.repositoryUrl),
+  SCRIPT_REVISION: assetRevision(clientScriptSource),
+  SITE_TITLE: escapeHtml(config.title),
+  STYLESHEET_REVISION: assetRevision(stylesheetSource)
+};
+const renderedHtml = replaceTokens(template, {
+  ...sharedTokens,
   CANONICAL_URL: escapeHtml(canonicalUrl),
   CATEGORY_MENU: renderCategoryMenu(catalog.categories),
   CATEGORY_NAV: renderCategoryNav(catalog.categories),
   CATEGORY_SECTIONS: renderCategorySections(catalog.categories, linkStatus, listingDates, buildTime),
   CATEGORY_TILES: renderCategoryTiles(catalog.categories),
   DESCRIPTION: escapeHtml(config.description),
-  OG_IMAGE_URL: escapeHtml(socialImageUrl),
   RECENT_LISTINGS: renderRecentListings(catalog, listingDates),
-  REPOSITORY_URL: escapeHtml(config.repositoryUrl),
-  SCRIPT_REVISION: assetRevision(clientScriptSource),
-  SITE_TITLE: escapeHtml(config.title),
-  STYLESHEET_REVISION: assetRevision(stylesheetSource),
   STRUCTURED_DATA: renderStructuredData(catalog, config, canonicalUrl),
   TOTAL_CATEGORIES: catalog.categories.length,
   TOTAL_LISTINGS: catalog.items.length,
   YEAR: buildTime.getUTCFullYear()
+});
+
+const renderedAddPage = replaceTokens(addTemplate, {
+  ...sharedTokens,
+  ADD_PAGE_URL: escapeHtml(addPageUrl),
+  ADD_SCRIPT_REVISION: assetRevision(addScriptSource),
+  ADD_STYLESHEET_REVISION: assetRevision(addStylesheetSource),
+  CATEGORY_CHOICES: renderCategoryChoices(catalog.categories),
+  DESCRIPTION_MAX
 });
 
 const publicCatalog = {
@@ -279,7 +317,7 @@ const publicCatalog = {
 };
 
 await rm(outputDirectory, { recursive: true, force: true });
-await mkdir(outputDirectory, { recursive: true });
+await mkdir(path.join(outputDirectory, "add"), { recursive: true });
 await cp(path.join(sourceDirectory, "assets"), path.join(outputDirectory, "assets"), {
   recursive: true
 });
@@ -290,6 +328,7 @@ await cp(
 
 await Promise.all([
   writeFile(path.join(outputDirectory, "index.html"), renderedHtml),
+  writeFile(path.join(outputDirectory, "add/index.html"), renderedAddPage),
   writeFile(path.join(outputDirectory, "catalog.json"), `${JSON.stringify(publicCatalog, null, 2)}\n`),
   writeFile(path.join(outputDirectory, ".nojekyll"), ""),
   writeFile(
@@ -300,7 +339,7 @@ await Promise.all([
     path.join(outputDirectory, "sitemap.xml"),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${escapeHtml(
       canonicalUrl
-    )}</loc></url>\n</urlset>\n`
+    )}</loc></url>\n  <url><loc>${escapeHtml(addPageUrl)}</loc></url>\n</urlset>\n`
   )
 ]);
 

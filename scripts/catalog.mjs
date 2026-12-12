@@ -1,4 +1,5 @@
 import { URL } from "node:url";
+import { normalizeUrl } from "../site/assets/listing-rules.js";
 
 const HEADING_PATTERN = /^##\s+(.+?)\s*$/;
 const TOC_ITEM_PATTERN = /^- \[([^\]]+)\]\(#([^)]+)\)\s*$/;
@@ -33,18 +34,6 @@ export function displayDomain(value) {
   } catch {
     return value;
   }
-}
-
-export function normalizeUrl(value) {
-  const parsed = new URL(value);
-  parsed.hash = "";
-  parsed.hostname = parsed.hostname.toLowerCase();
-
-  if (parsed.pathname !== "/") {
-    parsed.pathname = parsed.pathname.replace(/\/+$/, "");
-  }
-
-  return parsed.toString();
 }
 
 export function parseCatalog(markdown) {

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildChange, parseIssueForm, previewComment } from "../scripts/listing-from-issue.mjs";
+import { parseIssueForm } from "../site/assets/listing-rules.js";
+import { buildChange, previewComment } from "../scripts/listing-from-issue.mjs";
 
 const readme = `## Table of index
 - [Software Companies](#software-companies)

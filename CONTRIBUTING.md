@@ -13,7 +13,7 @@ Thank you for helping maintain this community directory. `README.md` is the sour
 
 ### Submit a request
 
-If you are not comfortable editing the repository, [open a listing request](https://github.com/sparshrestha/tech-in-nepal/issues/new?template=listing.yml) and fill in the form.
+To add a listing, fill in the [short form](https://tech-in-nepal.sparsh.dev/add/). It opens GitHub with your request filled in; sign in and tap **Create**. To update or remove a listing, or to propose a new category, use the [GitHub request form](https://github.com/sparshrestha/tech-in-nepal/issues/new?template=listing.yml).
 
 1. A bot checks the request and comments with the exact README line it would add, change or remove, or with the problems to fix.
 2. If it needs changes, edit the issue. The bot checks it again and updates its comment.

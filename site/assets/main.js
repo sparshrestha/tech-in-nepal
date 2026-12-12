@@ -288,7 +288,7 @@
     }
   });
 
-  window.addEventListener("popstate", readUrlState);
+  if (searchInput) window.addEventListener("popstate", readUrlState);
 
   if (searchShortcut) {
     const isApple = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
@@ -307,5 +307,5 @@
     });
   });
 
-  readUrlState();
+  if (searchInput) readUrlState();
 })();

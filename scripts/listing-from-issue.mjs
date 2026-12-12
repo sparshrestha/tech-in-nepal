@@ -11,73 +11,18 @@ import { appendFile, readFile, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { normalizeUrl, parseCatalog, validateCatalog } from "./catalog.mjs";
+import {
+  descriptionErrors,
+  nameErrors,
+  normalizeUrl,
+  parseIssueForm,
+  urlErrors
+} from "../site/assets/listing-rules.js";
+import { parseCatalog, validateCatalog } from "./catalog.mjs";
 
 export const COMMENT_MARKER = "<!-- listing-bot:preview -->";
 
 const NAME_COLLATOR = new Intl.Collator("en", { sensitivity: "base", numeric: true });
-const NO_RESPONSE = "_No response_";
-const FIELD_LABELS = {
-  changeType: "Change type",
-  existingUrl: "Existing listing URL",
-  name: "Listing name",
-  url: "Primary URL",
-  category: "Category",
-  description: "Proposed description or reason"
-};
-
-export function parseIssueForm(body) {
-  const sections = new Map();
-  let current = null;
-
-  for (const line of (body ?? "").split(/\r?\n/)) {
-    const heading = line.match(/^###\s+(.+?)\s*$/);
-    if (heading) {
-      current = heading[1];
-      sections.set(current, []);
-    } else if (current) {
-      sections.get(current).push(line);
-    }
-  }
-
-  const fields = {};
-  for (const [key, label] of Object.entries(FIELD_LABELS)) {
-    const value = (sections.get(label) ?? []).join("\n").trim();
-    fields[key] = value === NO_RESPONSE ? "" : value;
-  }
-  return fields;
-}
-
-function checkName(name, errors) {
-  if (!name) return errors.push("Listing name is required.");
-  if (name.length > 80) errors.push("Listing name must be 80 characters or fewer.");
-  if (/[\r\n[\]()<>`]/.test(name)) {
-    errors.push("Listing name cannot contain line breaks or the characters [ ] ( ) < > `.");
-  }
-}
-
-function checkUrl(value, label, errors, { httpsOnly }) {
-  if (!value) return errors.push(`${label} is required.`);
-  let parsed;
-  try {
-    parsed = new URL(value);
-  } catch {
-    return errors.push(`${label} must be a full URL, for example https://example.com/.`);
-  }
-  const allowed = httpsOnly ? ["https:"] : ["http:", "https:"];
-  if (!allowed.includes(parsed.protocol)) errors.push(`${label} must use ${httpsOnly ? "https" : "http or https"}.`);
-  if (parsed.username || parsed.password) errors.push(`${label} cannot contain credentials.`);
-  if (value.length > 300) errors.push(`${label} must be 300 characters or fewer.`);
-  if (/[\s()<>[\]]/.test(value)) errors.push(`${label} cannot contain spaces or the characters ( ) < > [ ].`);
-}
-
-function checkDescription(description, errors) {
-  if (description.length < 10) errors.push("Description must be at least 10 characters.");
-  if (description.length > 200) errors.push("Description must be 200 characters or fewer.");
-  if (/[[\]<>`]|https?:\/\//i.test(description)) {
-    errors.push("Description cannot contain links, HTML or the characters [ ] < > `.");
-  }
-}
 
 function findByUrl(catalog, url) {
   let normalized;
@@ -125,7 +70,7 @@ export function buildChange(fields, readme) {
   let existing;
 
   if (isUpdate || isRemove) {
-    checkUrl(fields.existingUrl, "Existing listing URL", errors, { httpsOnly: false });
+    errors.push(...urlErrors(fields.existingUrl, "Existing listing URL", { httpsOnly: false }));
     if (errors.length === 0) {
       existing = findByUrl(catalog, fields.existingUrl);
       if (!existing) errors.push(`No listing in README.md uses ${fields.existingUrl}.`);
@@ -134,9 +79,9 @@ export function buildChange(fields, readme) {
 
   let line;
   if (!isRemove) {
-    checkName(fields.name, errors);
-    checkUrl(fields.url, "Primary URL", errors, { httpsOnly: true });
-    checkDescription(description, errors);
+    errors.push(...nameErrors(fields.name));
+    errors.push(...urlErrors(fields.url, "Primary URL", { httpsOnly: true }));
+    errors.push(...descriptionErrors(description));
 
     if (fields.category === "New category proposal") {
       errors.push("New categories need a maintainer. A maintainer will follow up on this issue.");

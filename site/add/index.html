@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Add a listing — {{SITE_TITLE}}</title>
+    <meta name="description" content="Add a company, product or community to Nepal's technology directory. Free, and takes about a minute." />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="canonical" href="{{ADD_PAGE_URL}}" />
+    <link rel="icon" href="{{ASSET_BASE}}/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap"
+    />
+    <link rel="stylesheet" href="{{ASSET_BASE}}/assets/catalog.css?v={{STYLESHEET_REVISION}}" />
+    <link rel="stylesheet" href="{{ASSET_BASE}}/assets/add.css?v={{ADD_STYLESHEET_REVISION}}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Add a listing — {{SITE_TITLE}}" />
+    <meta property="og:description" content="Add a company, product or community to Nepal's technology directory. Free, and takes about a minute." />
+    <meta property="og:url" content="{{ADD_PAGE_URL}}" />
+    <meta property="og:image" content="{{OG_IMAGE_URL}}" />
+    <meta property="og:image:type" content="image/webp" />
+    <meta property="og:image:width" content="1774" />
+    <meta property="og:image:height" content="887" />
+    <meta property="og:image:alt" content="Tech in Nepal community-curated technology directory" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="{{OG_IMAGE_URL}}" />
+    <meta name="twitter:image:alt" content="Tech in Nepal community-curated technology directory" />
+    <script>
+      (() => {
+        let saved = null;
+        try {
+          saved = localStorage.getItem("tech-in-nepal-theme");
+        } catch {
+          // Storage can be unavailable in privacy-restricted browsing contexts.
+        }
+        const dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#add-form">Skip to form</a>
+
+    <header class="site-header">
+      <div class="shell site-header__inner">
+        <a class="brand" href="{{ASSET_BASE}}/" aria-label="Tech in Nepal home">
+          <svg class="brand__mark" viewBox="0 0 40 40" aria-hidden="true">
+            <path d="M4 29 13.5 14 20 23l4.5-7L36 29" />
+            <path d="M9 29h22" />
+          </svg>
+          <span>Tech in Nepal</span>
+        </a>
+        <nav class="site-nav" aria-label="Primary navigation">
+          <a href="{{ASSET_BASE}}/">Directory</a>
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch color theme">
+            <svg class="theme-toggle__sun" viewBox="0 0 20 20" aria-hidden="true">
+              <circle cx="10" cy="10" r="3" /><path d="M10 1v2M10 17v2M1 10h2M17 10h2M3.6 3.6 5 5M15 15l1.4 1.4M16.4 3.6 15 5M5 15l-1.4 1.4" />
+            </svg>
+            <svg class="theme-toggle__moon" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M16.5 12.6A7 7 0 0 1 7.4 3.5a7 7 0 1 0 9.1 9.1Z" />
+            </svg>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="add">
+      <h1>Add a listing</h1>
+      <p class="add__lead">Free, and takes about a minute. You submit it with your GitHub account.</p>
+
+      <noscript>
+        <p class="add__notice">
+          This form needs JavaScript.
+          <a href="{{REPOSITORY_URL}}/issues/new?template=listing.yml">Use the GitHub form instead</a>.
+        </p>
+      </noscript>
+
+      <form
+        id="add-form"
+        class="add-form"
+        data-add-form
+        data-repository="{{REPOSITORY_URL}}"
+        data-catalog="{{ASSET_BASE}}/catalog.json"
+        novalidate
+      >
+        <div class="field">
+          <label for="add-url">Website or page link</label>
+          <input id="add-url" name="url" type="text" inputmode="url" enterkeyhint="next" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="2000" placeholder="example.com" aria-describedby="add-url-error" />
+          <p class="field__error" id="add-url-error" data-error="url" aria-live="polite"></p>
+        </div>
+
+        <div class="field">
+          <label for="add-name">Name</label>
+          <input id="add-name" name="name" type="text" enterkeyhint="next" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="80" placeholder="Example Labs" aria-describedby="add-name-error" />
+          <p class="field__error" id="add-name-error" data-error="name" aria-live="polite"></p>
+        </div>
+
+        <fieldset class="field" aria-describedby="add-category-error">
+          <legend>Category</legend>
+          <div class="choices">{{CATEGORY_CHOICES}}</div>
+          <p class="field__error" id="add-category-error" data-error="category" aria-live="polite"></p>
+        </fieldset>
+
+        <div class="field">
+          <div class="field__row">
+            <label for="add-description">What does it do?</label>
+            <span class="field__count" data-count aria-hidden="true"></span>
+          </div>
+          <textarea id="add-description" name="description" rows="3" maxlength="{{DESCRIPTION_MAX}}" autocapitalize="sentences" placeholder="Builds payment software for local shops." aria-describedby="add-description-error"></textarea>
+          <p class="field__error" id="add-description-error" data-error="description" aria-live="polite"></p>
+        </div>
+
+        <p class="add-form__terms">
+          By submitting, you confirm this is factual and connected to Nepal's tech ecosystem.
+          Your request and GitHub username will be public.
+        </p>
+        <button class="add-form__submit" type="submit">Continue with GitHub</button>
+        <p class="add-form__next">
+          GitHub opens with everything filled in. Sign in if asked, then tap <strong>Create</strong>.
+        </p>
+        <button class="add-form__clear" type="button" data-clear hidden>Clear form</button>
+      </form>
+
+      <p class="add__other">
+        Updating or removing a listing, or need a new category?
+        <a href="{{REPOSITORY_URL}}/issues/new?template=listing.yml">Use the GitHub form</a>.
+      </p>
+    </main>
+
+    <script src="{{ASSET_BASE}}/assets/main.js?v={{SCRIPT_REVISION}}" defer></script>
+    <script type="module" src="{{ASSET_BASE}}/assets/add.js?v={{ADD_SCRIPT_REVISION}}"></script>
+  </body>
+</html>
