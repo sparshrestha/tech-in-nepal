@@ -41,14 +41,18 @@ export function renderCard(item, index, { isBroken = false, isNew = false } = {}
       <div class="listing-card__head">
         ${renderMonogram(item.name)}
         <h3 class="listing-card__title">
-          <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.name)}</a>
+          <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" data-highlight>${escapeHtml(item.name)}</a>
         </h3>
         ${badge}
       </div>
-      <p class="listing-card__description">${escapeHtml(item.description)}</p>
+      <p class="listing-card__description" data-description data-highlight>${escapeHtml(item.description)}</p>
+      <button class="listing-card__more" type="button" data-more aria-expanded="false" aria-label="Full description of ${escapeHtml(item.name)}" hidden>
+        <span>More</span>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+      </button>
       <div class="listing-card__meta">
         <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" /><path d="M2 8h12M8 2c2 2 2 10 0 12M8 2c-2 2-2 10 0 12" /></svg>
-        <span class="listing-card__domain">${escapeHtml(item.domain)}</span>${warning}
+        <span class="listing-card__domain" data-highlight>${escapeHtml(item.domain)}</span>${warning}
       </div>
     </article>`;
 }

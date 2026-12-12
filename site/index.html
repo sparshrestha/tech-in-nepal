@@ -140,18 +140,23 @@
       </div>
 
       <section class="directory" id="catalog" data-directory>
-        <div class="shell">
-          <div class="catalog-sections">
-            {{CATEGORY_SECTIONS}}
-          </div>
+        <div class="shell directory__layout">
+          <nav class="sidebar" aria-label="Filter by category" data-sidebar>
+            <ul>{{CATEGORY_SIDEBAR}}</ul>
+          </nav>
+          <div class="directory__content">
+            <div class="catalog-sections">
+              {{CATEGORY_SECTIONS}}
+            </div>
 
-          <div class="empty-state" data-empty-state hidden>
-            <p class="empty-state__label">No results</p>
-            <h2 data-empty-state-message>No matching listings found in any category.</h2>
-            <p class="empty-state__hint">Know one that belongs here? Adding it takes about a minute.</p>
-            <div class="empty-state__actions">
-              <a href="{{ASSET_BASE}}/add/">Add it to the directory</a>
-              <button type="button" data-clear-search>Clear filters</button>
+            <div class="empty-state" data-empty-state hidden>
+              <p class="empty-state__label">No results</p>
+              <h2 data-empty-state-message>No matching listings found in any category.</h2>
+              <p class="empty-state__hint">Know one that belongs here? Adding it takes about a minute.</p>
+              <div class="empty-state__actions">
+                <a href="{{ASSET_BASE}}/add/">Add it to the directory</a>
+                <button type="button" data-clear-search>Clear filters</button>
+              </div>
             </div>
           </div>
         </div>

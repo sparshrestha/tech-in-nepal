@@ -9,7 +9,7 @@ import { loadListingDates } from "./listing-dates.mjs";
 import { escapeHtml, INITIAL_VISIBLE_CARDS, renderCard, renderMonogram } from "./render-card.mjs";
 
 const NEW_LISTING_DAYS = 60;
-const RECENT_LISTING_COUNT = 6;
+const RECENT_LISTING_COUNT = 8; // Smaller screens show fewer, see .recent__list in catalog.css.
 const RECENT_LISTINGS_PER_CATEGORY = 2;
 const monthYear = new Intl.DateTimeFormat("en", { month: "short", year: "numeric", timeZone: "UTC" });
 
@@ -83,6 +83,29 @@ function renderCategoryMenu(categories) {
                     ${renderCategoryIcon(categoryMetaFor(category).icon)}
                     <span>${escapeHtml(category.name)}</span>
                     <span class="nav-menu__count">${category.items.length}</span>
+                  </a>
+                </li>`
+    )
+    .join("");
+}
+
+function renderCategorySidebar(catalog) {
+  const all = { id: "", name: "All listings", icon: "directory", count: catalog.items.length };
+  const categories = catalog.categories.map((category) => ({
+    id: category.id,
+    name: category.name,
+    icon: categoryMetaFor(category).icon,
+    count: category.items.length
+  }));
+
+  return [all, ...categories]
+    .map(
+      (entry) => `
+                <li>
+                  <a class="sidebar__item" ${entry.id ? categoryFilterAttributes(entry) : 'href="?" data-category-filter="" data-category-name="All"'}>
+                    ${renderCategoryIcon(entry.icon)}
+                    <span>${escapeHtml(entry.name)}</span>
+                    <span class="sidebar__count" data-filter-count="${entry.count}">${entry.count}</span>
                   </a>
                 </li>`
     )
@@ -341,6 +364,7 @@ const renderedHtml = replaceTokens(template, {
   CATEGORY_MENU: renderCategoryMenu(catalog.categories),
   CATEGORY_NAV: renderCategoryNav(catalog.categories),
   CATEGORY_SECTIONS: renderCategorySections(catalog.categories, linkStatus, listingDates, buildTime),
+  CATEGORY_SIDEBAR: renderCategorySidebar(catalog),
   CATEGORY_TILES: renderCategoryTiles(catalog.categories),
   CONTRIBUTORS: renderContributors(contributors),
   DESCRIPTION: escapeHtml(config.description),

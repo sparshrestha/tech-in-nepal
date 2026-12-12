@@ -22,6 +22,7 @@
   const directory = document.querySelector("[data-directory]");
   const toolbar = document.querySelector("[data-toolbar]");
   const navMenu = document.querySelector("[data-nav-menu]");
+  const sidebar = document.querySelector("[data-sidebar]");
   const searchShortcut = document.querySelector("[data-search-shortcut]");
   let selectedCategory = "";
 
@@ -89,13 +90,54 @@
       .normalize("NFKD")
       .replace(/[\u0300-\u036f]/g, "")
       .toLowerCase()
-      .replace(/[^\p{L}\p{N}]+/gu, " ")
+      .replace(/[^\p{L}\p{M}\p{N}]+/gu, " ")
       .trim();
   }
 
   const searchableCards = new Map(
     cards.map((card) => [card, normalizeSearchText(card.dataset.search)])
   );
+
+  // Marks every match of the search words, ignoring case and accents like the search does.
+  function highlight(element, tokens) {
+    const text = element.textContent;
+    if (tokens.length === 0) {
+      if (element.firstElementChild) element.textContent = text;
+      return;
+    }
+
+    let folded = "";
+    const positions = [];
+    let index = 0;
+    for (const character of text) {
+      const plain = character.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      for (let unit = 0; unit < plain.length; unit += 1) positions.push([index, index + character.length]);
+      folded += plain;
+      index += character.length;
+    }
+
+    const ranges = [];
+    for (const token of tokens) {
+      for (let at = folded.indexOf(token); at !== -1; at = folded.indexOf(token, at + token.length)) {
+        ranges.push([positions[at][0], positions[at + token.length - 1][1]]);
+      }
+    }
+    ranges.sort((a, b) => a[0] - b[0]);
+
+    const content = document.createDocumentFragment();
+    let end = 0;
+    for (const [from, to] of ranges) {
+      if (to <= end) continue;
+      const start = Math.max(from, end);
+      content.append(text.slice(end, start));
+      const mark = document.createElement("mark");
+      mark.textContent = text.slice(start, to);
+      content.append(mark);
+      end = to;
+    }
+    content.append(text.slice(end));
+    element.replaceChildren(content);
+  }
 
   function queryTokens(value) {
     const normalized = normalizeSearchText(value);
@@ -160,6 +202,9 @@
 
         card.classList.toggle("is-searching", isSearching);
         card.hidden = !matches;
+        for (const element of card.querySelectorAll("[data-highlight]")) {
+          highlight(element, matches ? tokens : []);
+        }
         if (matchesSearch) categoryMatchCount += 1;
         if (matches) sectionResultCount += 1;
       }
@@ -178,6 +223,13 @@
       const matchCount = categoryMatchCounts.get(category) ?? 0;
       const active = category === selectedCategory;
       const hasMatches = Boolean(category) && isSearching && matchCount > 0;
+
+      const count = filter.querySelector("[data-filter-count]");
+      if (count) {
+        const total = category ? matchCount : [...categoryMatchCounts.values()].reduce((sum, value) => sum + value, 0);
+        count.textContent = isSearching ? String(total) : count.dataset.filterCount;
+        filter.classList.toggle("is-empty", isSearching && total === 0);
+      }
 
       filter.classList.toggle("is-active", active);
       filter.classList.toggle("has-matches", hasMatches);
@@ -248,7 +300,7 @@
   // After a category change, bring the results to the top when they are out of view.
   function revealResults() {
     if (!directory || !toolbar) return;
-    const target = categoryBar && !categoryBar.hidden ? categoryBar : directory;
+    const target = categoryBar?.offsetHeight ? categoryBar : directory;
     const top = target.getBoundingClientRect().top;
     if (top < toolbar.getBoundingClientRect().bottom || top > window.innerHeight * 0.6) {
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -275,11 +327,62 @@
   });
 
   // Keep scroll-padding in step with the sticky toolbar's height.
-  if (toolbar && "ResizeObserver" in window) {
-    new ResizeObserver(() => {
-      root.style.setProperty("--toolbar-height", `${toolbar.offsetHeight}px`);
-    }).observe(toolbar);
+  if (toolbar) {
+    const setToolbarHeight = () => root.style.setProperty("--toolbar-height", `${toolbar.offsetHeight}px`);
+    setToolbarHeight();
+    if ("ResizeObserver" in window) new ResizeObserver(setToolbarHeight).observe(toolbar);
   }
+
+  // Highlight the sidebar entry of the category in view.
+  if (sidebar && "IntersectionObserver" in window) {
+    const links = new Map(
+      [...sidebar.querySelectorAll("[data-category-filter]")].map((link) => [link.dataset.categoryFilter, link])
+    );
+    const visible = new Set();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) {
+          if (isIntersecting) visible.add(target);
+          else visible.delete(target);
+        }
+        const current = links.get(sections.find((section) => visible.has(section))?.id);
+        for (const link of links.values()) link.classList.toggle("is-current", link === current);
+        if (!current) return;
+
+        // Keep it visible when the list itself is taller than the screen.
+        const top = current.offsetTop;
+        const bottom = top + current.offsetHeight;
+        if (top < sidebar.scrollTop) sidebar.scrollTop = top;
+        else if (bottom > sidebar.scrollTop + sidebar.clientHeight) sidebar.scrollTop = bottom - sidebar.clientHeight;
+      },
+      { rootMargin: "-35% 0px -60% 0px" }
+    );
+    sections.forEach((section) => observer.observe(section));
+  }
+
+  // Offer "More" only where the description is cut off.
+  const descriptions = cards.map((card) => card.querySelector("[data-description]"));
+
+  function updateMoreButton(description) {
+    const card = description.closest("[data-card]");
+    if (card.classList.contains("is-full")) return;
+    card.querySelector("[data-more]").hidden = description.scrollHeight <= description.clientHeight + 1;
+  }
+
+  if ("ResizeObserver" in window) {
+    const observer = new ResizeObserver((entries) => entries.forEach(({ target }) => updateMoreButton(target)));
+    descriptions.forEach((description) => observer.observe(description));
+    // A late web font can change where lines wrap without resizing the text box.
+    document.fonts?.ready.then(() => descriptions.forEach(updateMoreButton));
+  }
+
+  document.querySelectorAll("[data-more]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const expanded = button.closest("[data-card]").classList.toggle("is-full");
+      button.setAttribute("aria-expanded", String(expanded));
+      button.querySelector("span").textContent = expanded ? "Less" : "More";
+    });
+  });
 
   clearSearch?.addEventListener("click", () => {
     clearAllFilters();
