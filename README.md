@@ -27,6 +27,7 @@ Listings are reviewed against the public criteria in the [contribution guide](CO
 - [Games Studios](#games-studios)
 - [Ecommerce Marketplaces](#ecommerce-marketplaces)
 - [Online Services](#online-services)
+- [Government Services](#government-services)
 - [Mobile Apps](#mobile-apps)
 - [News Apps](#news-apps)
 - [Tech News](#tech-news)
@@ -105,6 +106,25 @@ Listings are reviewed against the public criteria in the [contribution guide](CO
 - [RovixCloud](https://www.rovixcloud.com/) - Web hosting, VPS, cloud servers and domain registration provider based in Kathmandu.
 - [Shuvmarg](https://shuvmarg.com/) - Nepal-based online bus ticketing platform for searching intercity routes, comparing bus schedules, selecting seats, and booking tickets online.
 - [Sparrow SMS](https://sparrowsms.com/) - Bulk SMS Service in Nepal
+
+
+## Government Services
+- [Company Registration](https://camis.ocr.gov.np/) - Register a company, check if a name is free and search existing companies. Run by the Office of the Company Registrar.
+- [Driving Licence](https://edlvrs.dotm.gov.np/) - Links to the driving licence system for each of the seven provinces. Run by the Department of Transport Management.
+- [FEIMS](https://feims.dofe.gov.np/) - Foreign Employment Information Management System for people going abroad to work and recruitment agencies.
+- [Hello Sarkar](https://gunaso.opmcm.gov.np/) - Send a complaint or suggestion to the government and track its progress. Run by the Office of the Prime Minister.
+- [Immigration Online Services](https://nepaliport.immigration.gov.np/) - Apply for, extend or convert a visa for Nepal. Run by the Department of Immigration.
+- [Inland Revenue Department](https://ird.gov.np/) - Tax notices, forms and guides, with access to online PAN, VAT and income tax services.
+- [Nagarik App](https://nagarikapp.gov.np/) - Government app that keeps official documents and public services in one place.
+- [National Examinations Board](https://neb.gov.np/) - Notices and results for national school-level exams, including Grade 12.
+- [National ID Pre-Enrollment](https://enrollment.donidcr.gov.np/PreEnrollment/) - Fill in National ID card details online before the enrollment visit.
+- [Nepal Government Updates](https://nepal.gov.np/) - Latest notices, tenders and vacancies from ministries in one feed.
+- [Nepal Passport](https://nepalpassport.gov.np/) - Apply for an e-passport and find requirements. Run by the Department of Passports.
+- [Police Clearance](https://opcr.nepalpolice.gov.np/) - Apply online for a police clearance report. Run by Nepal Police.
+- [Public Service Commission](https://psc.gov.np/) - Lok Sewa Aayog's vacancies, exam schedules, syllabuses and results for government jobs.
+- [SDOC](https://sdoc.gov.np/) - Software Development and Operation Centre, which builds and connects software systems for government agencies.
+- [Social Security Fund](https://ssf.gov.np/) - Contribution-based social security for workers, with information for employers and contributors.
+- [Voter Search](https://voterlist.election.gov.np/) - Look up voter registration details. Run by the Election Commission.
 
 
 ## Mobile Apps

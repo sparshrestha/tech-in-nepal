@@ -6,6 +6,7 @@ const categoryIconPaths = {
   gamepad: `<path d="M6 11h4M8 9v4M15 12h.01M18 10h.01" /><path d="M17.3 6H6.7a4 4 0 0 0-3.8 2.7l-1.4 4.2A3.9 3.9 0 0 0 5.2 18c1.3 0 2.4-.6 3.1-1.6l.4-.6h6.6l.4.6a3.8 3.8 0 0 0 6.8-3.5l-1.4-4.2A4 4 0 0 0 17.3 6Z" />`,
   shoppingBag: `<path d="M6 8V6a6 6 0 0 1 12 0v2" /><path d="M4 8h16l-1 13H5L4 8Z" />`,
   globe: `<circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" />`,
+  landmark: `<path d="m3 9 9-6 9 6H3ZM4 21h16M6 9v8M10 9v8M14 9v8M18 9v8M5 17h14" />`,
   smartphone: `<rect x="6" y="2" width="12" height="20" rx="2" /><path d="M10 5h4M11 18h2" />`,
   layoutGrid: `<rect x="3" y="3" width="18" height="18" rx="2" /><path d="M8 7h3v3H8zM14 7h3v3h-3zM8 14h3v3H8zM14 14h3v3h-3z" />`,
   newspaper: `<path d="M5 4h14a2 2 0 0 1 2 2v13H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" /><path d="M7 8h8M7 12h4M7 16h4M15 12h2v4h-2z" />`,
@@ -48,6 +49,10 @@ export const categoryMeta = {
   "Online Services": {
     icon: "globe",
     description: "Digital services used by people and businesses across Nepal."
+  },
+  "Government Services": {
+    icon: "landmark",
+    description: "Official Nepal government websites and online services. Check that the address ends in .gov.np."
   },
   "Mobile Apps": {
     icon: "smartphone",
