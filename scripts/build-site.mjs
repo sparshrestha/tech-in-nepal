@@ -10,6 +10,7 @@ import { escapeHtml, INITIAL_VISIBLE_CARDS, renderCard, renderMonogram } from ".
 
 const NEW_LISTING_DAYS = 60;
 const RECENT_LISTING_COUNT = 6;
+const RECENT_LISTINGS_PER_CATEGORY = 2;
 const monthYear = new Intl.DateTimeFormat("en", { month: "short", year: "numeric", timeZone: "UTC" });
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -107,10 +108,17 @@ function renderCategoryTiles(categories) {
 function renderRecentListings(catalog, dates) {
   if (!dates) return "";
 
+  // Listings added together in one category should not fill the whole strip.
+  const perCategory = new Map();
   const recent = catalog.items
     .map((item) => ({ item, addedOn: dates.addedOn(item.url) }))
     .filter(({ addedOn }) => addedOn)
     .sort((a, b) => b.addedOn - a.addedOn)
+    .filter(({ item }) => {
+      const count = (perCategory.get(item.category) ?? 0) + 1;
+      perCategory.set(item.category, count);
+      return count <= RECENT_LISTINGS_PER_CATEGORY;
+    })
     .slice(0, RECENT_LISTING_COUNT);
   if (recent.length === 0) return "";
 
@@ -200,8 +208,8 @@ function renderCategorySections(categories, linkStatus, dates, now) {
           <div class="section-heading">
             <h2>${renderCategoryIcon(meta.icon)} ${escapeHtml(category.name)}</h2>
             <span class="section-heading__count">
-              <span aria-hidden="true">${category.items.length}</span>
-              <span class="visually-hidden">${countLabel}</span>
+              <span aria-hidden="true" data-section-count>${category.items.length}</span>
+              <span class="visually-hidden" data-section-count-label>${countLabel}</span>
             </span>
           </div>
           <p class="catalog-section__description">${escapeHtml(meta.description)}</p>

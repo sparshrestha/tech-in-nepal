@@ -17,6 +17,8 @@
   const categoryFilters = [...document.querySelectorAll("[data-category-filter]")];
   const validCategories = new Set(sections.map((section) => section.id));
   const overview = document.querySelector("[data-overview]");
+  const categoryBar = document.querySelector("[data-category-bar]");
+  const categoryRow = document.querySelector("[data-category-row]");
   const directory = document.querySelector("[data-directory]");
   const toolbar = document.querySelector("[data-toolbar]");
   const navMenu = document.querySelector("[data-nav-menu]");
@@ -122,6 +124,22 @@
     window.history[`${mode}State`]({}, "", `${url.pathname}${url.search}`);
   }
 
+  function updateSectionCount(section, matchCount, total) {
+    const listings = total === 1 ? "listing" : "listings";
+    section.querySelector("[data-section-count]").textContent =
+      matchCount === null ? String(total) : `${matchCount} of ${total}`;
+    section.querySelector("[data-section-count-label]").textContent =
+      matchCount === null ? `${total} ${listings}` : `${matchCount} of ${total} ${listings} match`;
+  }
+
+  // On phones the chips scroll sideways, so bring the selected one into view.
+  function showActiveChip() {
+    const chip = categoryRow?.querySelector(".is-active");
+    if (!chip) return;
+    const offset = chip.getBoundingClientRect().left - categoryRow.getBoundingClientRect().left;
+    categoryRow.scrollLeft += offset - (categoryRow.clientWidth - chip.offsetWidth) / 2;
+  }
+
   function updateCatalog() {
     const query = searchInput.value.trim();
     const tokens = queryTokens(query);
@@ -149,6 +167,7 @@
       categoryMatchCounts.set(section.id, categoryMatchCount);
       resultCount += sectionResultCount;
       section.hidden = !matchesCategory || (isSearching && sectionResultCount === 0);
+      updateSectionCount(section, isSearching ? sectionResultCount : null, sectionCards.length);
 
       const showMore = section.querySelector("[data-show-more]");
       if (showMore) showMore.hidden = isSearching;
@@ -187,7 +206,10 @@
         : "Not found in any category.";
     }
     clearFilters.hidden = !query && !selectedCategory;
-    if (overview) overview.hidden = isSearching || Boolean(selectedCategory);
+    const isFiltering = isSearching || Boolean(selectedCategory);
+    if (overview) overview.hidden = isFiltering;
+    if (categoryBar) categoryBar.hidden = !isFiltering;
+    showActiveChip();
     root.classList.toggle("has-search-query", isSearching);
 
     if (query && categoryName) {
@@ -226,10 +248,11 @@
   // After a category change, bring the results to the top when they are out of view.
   function revealResults() {
     if (!directory || !toolbar) return;
-    const top = directory.getBoundingClientRect().top;
+    const target = categoryBar && !categoryBar.hidden ? categoryBar : directory;
+    const top = target.getBoundingClientRect().top;
     if (top < toolbar.getBoundingClientRect().bottom || top > window.innerHeight * 0.6) {
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      directory.scrollIntoView({ block: "start", behavior: reduceMotion ? "auto" : "smooth" });
+      target.scrollIntoView({ block: "start", behavior: reduceMotion ? "auto" : "smooth" });
     }
   }
 
