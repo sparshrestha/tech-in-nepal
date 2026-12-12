@@ -153,6 +153,42 @@
       </section>
       </div>
 
+      <section class="faq" id="faq" aria-labelledby="faq-heading">
+        <div class="shell">
+          <h2 id="faq-heading">Quick answers</h2>
+          <div class="faq__list">
+            <details class="faq__item">
+              <summary>Who can be listed?</summary>
+              <p>Anything real and tech-related with a clear link to Nepal: companies, apps, communities, blogs, channels. Big or small, it doesn't matter.</p>
+            </details>
+            <details class="faq__item">
+              <summary>Does it cost anything?</summary>
+              <p>No.</p>
+            </details>
+            <details class="faq__item">
+              <summary>How do I add something?</summary>
+              <p><a href="{{ASSET_BASE}}/add/">Fill in the short form</a>. You need a link, a name, a category and one line about it, plus a free GitHub account to submit.</p>
+            </details>
+            <details class="faq__item">
+              <summary>When will it show up?</summary>
+              <p>After a maintainer has looked at it. Once approved, it is usually live within minutes.</p>
+            </details>
+            <details class="faq__item">
+              <summary>Something is wrong or out of date. Can I fix it?</summary>
+              <p>Please do. <a href="{{REPOSITORY_URL}}/issues/new?template=listing.yml">Send a correction or ask for a removal</a> and say what changed.</p>
+            </details>
+            <details class="faq__item">
+              <summary>What does the red warning sign mean?</summary>
+              <p>The link was broken the last time we checked. Bots check every day, so it clears once the site is back.</p>
+            </details>
+            <details class="faq__item">
+              <summary>Is a listing a recommendation?</summary>
+              <p>No. We check that it fits, not how good it is. Have a look yourself.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
       <section class="contribute-callout">
         <div class="shell contribute-callout__inner">
           <div>
@@ -188,6 +224,7 @@
         </div>
         <div class="site-footer__links">
           <a href="{{REPOSITORY_URL}}">GitHub repository</a>
+          <a href="#faq">FAQ</a>
           <a href="{{REPOSITORY_URL}}/blob/main/CONTRIBUTING.md">Contributing</a>
           <a href="{{REPOSITORY_URL}}/blob/main/LICENSE.md">LICENSE</a>
           <a href="{{ASSET_BASE}}/catalog.json">Catalog JSON</a>

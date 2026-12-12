@@ -750,6 +750,7 @@ svg {
 }
 
 .section-heading h2,
+.faq h2,
 .contribute-callout h2,
 .empty-state h2 {
   margin: 0;
@@ -984,6 +985,37 @@ svg {
   color: var(--paper);
   font-weight: 700;
   cursor: pointer;
+}
+
+.faq {
+  padding-block: 64px;
+  border-top: 1px solid var(--line);
+}
+
+.faq__list {
+  max-width: 760px;
+  margin-top: 20px;
+}
+
+.faq__item {
+  border-bottom: 1px solid var(--line);
+}
+
+.faq__item summary {
+  padding-block: 14px;
+  color: var(--ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.faq__item p {
+  margin: 0;
+  padding: 0 0 18px 18px;
+}
+
+.faq__item a {
+  color: var(--ink);
+  text-underline-offset: 3px;
 }
 
 .contribute-callout {
