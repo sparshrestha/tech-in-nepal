@@ -20,18 +20,18 @@ export function renderMonogram(name, className = "monogram") {
 
 /**
  * Renders one listing card. The whole card is a single link to the listing.
- * options.linkCheckFailed marks a URL the automated check could not verify;
+ * options.isBroken marks a URL that failed the automated link check;
  * options.isNew adds a "New" badge for recent additions.
  */
-export function renderCard(item, index, { linkCheckFailed = false, isNew = false } = {}) {
+export function renderCard(item, index, { isBroken = false, isNew = false } = {}) {
   const searchText = [item.name, item.description, item.category, item.domain]
     .join(" ")
     .toLowerCase();
   const hiddenClass = index >= INITIAL_VISIBLE_CARDS ? " is-initially-hidden" : "";
   const badge = isNew ? `<span class="badge">New</span>` : "";
-  const warning = linkCheckFailed
+  const warning = isBroken
     ? `
-        <span class="listing-card__warning" role="img" aria-label="Automated check could not verify this website. It may still work." title="Automated check could not verify this website. It may still work.">
+        <span class="listing-card__warning" role="img" aria-label="Link broken when last checked" title="Link broken when last checked">
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2 14 14H2L8 2Z" /><path d="M8 6v3.5M8 12h.01" /></svg>
         </span>`
     : "";

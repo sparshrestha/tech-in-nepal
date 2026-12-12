@@ -175,20 +175,19 @@ svg {
   fill: currentColor;
 }
 
+/* Takes no space until the star count has loaded. */
 .github-link__stars {
-  display: inline-flex;
-  min-width: 5ch;
+  display: none;
   align-items: center;
   gap: 3px;
   color: var(--ink-soft);
   font-size: var(--font-size-min);
   font-variant-numeric: tabular-nums;
   line-height: 1;
-  visibility: hidden;
 }
 
 .github-link__stars.is-visible {
-  visibility: visible;
+  display: inline-flex;
 }
 
 .github-link__star {

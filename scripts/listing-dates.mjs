@@ -4,7 +4,7 @@ import { normalizeUrl } from "../site/assets/listing-rules.js";
 
 const run = promisify(execFile);
 const COMMIT_MARKER = "\u0000commit ";
-const ADDED_LISTING = /^\+- \[[^\]]+\]\(([^)]+)\)/;
+const ADDED_LISTING = /^\+- \[([^\]]+)\]\(([^)]+)\)/;
 
 function urlKey(value) {
   try {
@@ -16,10 +16,12 @@ function urlKey(value) {
 
 /**
  * Maps each listing URL to the date it first appeared in README.md, walking the
- * file's history oldest first. Edits to a description keep the original date.
+ * file's history oldest first. Changing a
+ * description, or the URL under the same name, keeps the original date.
  */
 export function parseFirstSeen(log) {
   const firstSeen = new Map();
+  const firstSeenByName = new Map();
   let date = null;
 
   for (const line of log.split("\n")) {
@@ -28,7 +30,11 @@ export function parseFirstSeen(log) {
       continue;
     }
     const match = line.match(ADDED_LISTING);
-    if (match && date && !firstSeen.has(urlKey(match[1]))) firstSeen.set(urlKey(match[1]), date);
+    if (!match || !date) continue;
+
+    const [, name, url] = match;
+    if (!firstSeenByName.has(name)) firstSeenByName.set(name, date);
+    if (!firstSeen.has(urlKey(url))) firstSeen.set(urlKey(url), firstSeenByName.get(name));
   }
 
   return firstSeen;

@@ -158,7 +158,7 @@ function renderCategorySections(categories, linkStatus, dates, now) {
         .map((item, index) => {
           const addedOn = dates?.addedOn(item.url);
           return renderCard(item, index, {
-            linkCheckFailed: linkStatus.unverifiedUrls.has(item.url),
+            isBroken: linkStatus.brokenUrls.has(item.url),
             isNew: Boolean(addedOn && addedOn.getTime() >= newSince)
           });
         })
@@ -248,9 +248,9 @@ const catalog = parseCatalog(readme);
 const validationErrors = validateCatalog(catalog);
 const linkStatusSource = process.env.LINK_STATUS_FILE
   ? JSON.parse(await readFile(process.env.LINK_STATUS_FILE, "utf8"))
-  : { unverifiedUrls: [] };
+  : { brokenUrls: [] };
 const linkStatus = {
-  unverifiedUrls: new Set(linkStatusSource.unverifiedUrls ?? [])
+  brokenUrls: new Set(linkStatusSource.brokenUrls ?? [])
 };
 
 if (validationErrors.length > 0) {

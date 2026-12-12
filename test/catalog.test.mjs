@@ -72,11 +72,11 @@ test("renders a warning icon when an automated link check fails", () => {
       domain: "example.com"
     },
     0,
-    { linkCheckFailed: true }
+    { isBroken: true }
   );
 
   assert.match(html, /class="listing-card__warning"/);
-  assert.match(html, /aria-label="Automated check could not verify this website\. It may still work\."/);
+  assert.match(html, /aria-label="Link broken when last checked"/);
 });
 
 test("marks new listings and collapses cards after the first nine", () => {

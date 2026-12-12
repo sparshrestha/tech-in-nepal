@@ -1,7 +1,9 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 import { parseCatalog } from "./catalog.mjs";
+import { isBrokenLink } from "./link-status.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const readme = await readFile(path.join(root, "README.md"), "utf8");
@@ -9,6 +11,7 @@ const catalog = parseCatalog(readme);
 const requestTimeout = 10_000;
 const redirectLimit = 6;
 const concurrency = 8;
+const recheckDelay = 5_000;
 const outputPath = process.argv.find((argument) => argument.startsWith("--output="))?.slice(9);
 
 function describeError(error) {
@@ -58,6 +61,7 @@ async function inspectLink(listing) {
         listing,
         chain,
         error: response.status >= 300 ? `HTTP ${response.status}` : undefined,
+        broken: isBrokenLink({ status: response.status }),
         finalUrl: currentUrl.toString(),
         redirectsToHttps: listing.url.startsWith("http://") && currentUrl.protocol === "https:"
       };
@@ -75,6 +79,7 @@ async function inspectLink(listing) {
       listing,
       chain,
       error: describeError(error),
+      broken: isBrokenLink({ errorCode: error.cause?.code }),
       finalUrl: currentUrl.toString(),
       redirectsToHttps: false
     };
@@ -100,11 +105,22 @@ async function inspectLinks(listings) {
 console.log(`Link audit: checking ${catalog.items.length} listings.`);
 
 const results = await inspectLinks(catalog.items);
+
+// Check apparently broken links again, so one bad moment does not mark a site as broken.
+const suspects = results.filter((result) => result.broken);
+if (suspects.length > 0) {
+  await delay(recheckDelay);
+  for (const result of await inspectLinks(suspects.map(({ listing }) => listing))) {
+    results[catalog.items.indexOf(result.listing)] = result;
+  }
+}
+
 const redirects = results.filter((result) => result.redirectsToHttps);
 const insecure = results.filter(
   (result) => result.listing.url.startsWith("http://") && !result.redirectsToHttps && !result.error
 );
-const failed = results.filter((result) => result.error);
+const broken = results.filter((result) => result.broken);
+const unconfirmed = results.filter((result) => result.error && !result.broken);
 
 console.log(`\nRedirects to HTTPS (${redirects.length}):`);
 redirects.forEach(({ listing, finalUrl, chain }) => {
@@ -118,14 +134,19 @@ insecure.forEach(({ listing, finalUrl, chain }) => {
   console.log(`- README.md:${listing.line} ${listing.name}: ${finalUrl} (${status})`);
 });
 
-console.log(`\nCould not verify (${failed.length}):`);
-failed.forEach(({ listing, error }) => {
-  console.log(`- README.md:${listing.line} ${listing.name}: ${listing.url} (${error})`);
-});
+function reportFailures(title, failures) {
+  console.log(`\n${title} (${failures.length}):`);
+  failures.forEach(({ listing, error }) => {
+    console.log(`- README.md:${listing.line} ${listing.name}: ${listing.url} (${error})`);
+  });
+}
+
+reportFailures("Broken, marked on the site", broken);
+reportFailures("Could not check, not marked", unconfirmed);
 
 if (outputPath) {
   const status = {
-    unverifiedUrls: failed.map(({ listing }) => listing.url)
+    brokenUrls: broken.map(({ listing }) => listing.url)
   };
 
   await writeFile(outputPath, `${JSON.stringify(status, null, 2)}\n`);

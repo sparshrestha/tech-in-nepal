@@ -45,20 +45,16 @@ Listings are reviewed against the public criteria in the [contribution guide](CO
 - [Braindigit](https://braindigit.com/) - We develop cloud solutions for small and medium sized company to take their business online to compete in global marketplace.
 - [cloudfactory](https://www.cloudfactory.com/) - Human-powered Data Processing for AI and Automation
 - [CloudTechService](https://cloudtechservice.com/) - CloudTech is a software development company, filled with high-level tech experts determined to create an impact in the digital world.
-- [Cotiviti Nepal](https://www.cotiviti.com.np/) -  Cotiviti Nepal Pvt. Ltd.
 - [deerwalk](https://www.deerwalk.com/) - Peak Performing Health Analytics Solutions Built on a Foundation of Data Integrity
-- [ESRTech](https://esrtech.io/) - Technology Based Solutions
 - [Evolve](https://www.evolveasia.co/) - We are a tech startup looking to disrupt the USD 2 Billion FMCG industry in Nepal and then beyond.
 - [EwanByte](https://ewanbyte.com/) - EwanByte is a product-based organization focused on building high-quality mobile applications and web solutions. Located in Rupandehi, EwanByte specializes in developing scalable, user-centric digital products that address real-world problems through modern technology and thoughtful design.
 - [F1Soft](https://f1soft.com/) - Our solutions connect people to financial services in simple, secure and affordable ways.
 - [Fusemachines Inc.](https://www.fusemachines.com/) - Fusemachines is positioned to disrupt the business landscape through our AI Talent Solutions
-- [Genese Cloud Academy](https://www.genesecloud.academy/) - Introduce, train, and upskill students in Cloud Computing ecosystem
 - [Genese Solution Limited](https://www.genesesolution.com/) - A leading global Software Development & Cloud Consulting Company
 - [Janaki Tech](http://janakitech.com/) - Janaki Technology
 - [Leapfrog Technology](https://www.lftechnology.com/) - We build world-class software for you
-- [Mandala IT Solutions](https://mandalaitsolutions.com/) - Mandala IT Solutions
 - [Moonlit Solutions](https://www.moonlit.solutions/) - Data Engineering, Data Analysis, Forecast Models, Data Visualization Dashboards, Survey and Market Research
-- [New IT Venture](https://www.newitventure.com/en/) - New it venture based in Kathmandu.
+- [New IT Venture](https://www.newitventure.co.jp/) - New it venture based in Kathmandu.
 - [Parewa Incorporated Pvt Ltd](https://www.parewainc.com/) - Software Development Agency, Over 8 Years of Experience with more than capable designers and engineers making meaningful digital experiences.
 - [Skein Softwares](https://skeinsoft.com/) - Software development and technology services company.
 - [Sursa Tech](https://www.sursatech.com/) - Sursa Tech - From the Base of Himalayas
@@ -69,7 +65,6 @@ Listings are reviewed against the public criteria in the [contribution guide](CO
 
 
 ## Organization
-- [Girls in Tech Nepal](https://nepal.girlsintech.org/) - Girls in Tech (GIT) is the largest women in tech organization in the world focused on the engagement, education, and empowerment of girls and women who are passionate about technology.
 - [NSTQB](https://nstqb.org/) - NSTQB Nepal Software Testing Qualifications Body is a national board for Nepal approved by International Software Testing Qualifications Board (ISTQB). NSTQB is a Not for Profit organization, responsible for the “ISTQB-Certified-Tester” certification programs in Nepal.
 
 
@@ -92,7 +87,6 @@ Listings are reviewed against the public criteria in the [contribution guide](CO
 ## Ecommerce Marketplaces
 - [basobaas](https://basobaas.com/) - Looking For A Property? Search your dream home on Nepal’s largest property marketplace
 - [daraz](https://daraz.com.np/) - Daraz Online Shopping
-- [Foodmario](http://foodmario.com/) - Foodmario is Nepal’s first and only platform that connects home chefs with customers all over Kathmandu Valley.
 - [hamrobazar](https://hamrobazar.com/) - HamroBazaar
 - [Pasal Nepal](https://pasal.com/) - Pasal Nepal
 - [sastodeal](https://sastodeal.com/) - SastoDeal
@@ -124,11 +118,8 @@ Listings are reviewed against the public criteria in the [contribution guide](CO
 - [merojob](https://play.google.com/store/apps/details?id=com.merojob.merojobapp) - an ISO 9001:2015 Certified Company has turned out to be number one jobs provider in Nepal with 300 million+ page views with 2.5 million+ progressive visits every month, created 180,000+ success stories and registered 600,000+ job seekers
 - [MeroKirana](https://play.google.com/store/apps/details?id=com.merokirana) - Kirana - Online Grocery Shopping App (MeroKirana)
 - [Nepali Patro](https://play.google.com/store/apps/details?id=np.com.nepalipatro) - Nepali Patro : Hamro Samaya Hamro Gaurav
-- [Passport Photo ID Maker Studio](https://play.google.com/store/apps/details?id=io.yarsa.passportphotomaker) - Passport Photo ID Maker Studio - ID Photo Editor
 - [Recharge Card Scanner](https://play.google.com/store/apps/details?id=np.com.rsubedi.ncellntcservices) - Recharge Card Scanner for NTC and Ncell Users
-- [redDoko](https://play.google.com/store/apps/details?id=com.reddoko.buyers) - redDoko: Online Shopping
 - [Tootle](https://play.google.com/store/apps/details?id=com.three60.cabioclient) - Tootle Ride Sharing App
-- [TripNp](https://play.google.com/store/apps/details?id=com.tripnptechnologies.tripnp) - Bus Ticketing Service
 
 ## News Apps
 - [eparewa](https://www.eparewa.com/) - Nepal's Smartest News Platform, National News Aggregator Powered by AI. A product of Parewa Inc.
@@ -169,7 +160,7 @@ Listings are reviewed against the public criteria in the [contribution guide](CO
 - [GadgetByte Nepal](https://www.youtube.com/user/gadgetbytenepal) - GadgetByte Nepal
 - [Lokesh Oli](https://www.youtube.com/user/mrhdnepal) - Everything technology.
 - [Nepal Drives](https://www.youtube.com/channel/UCvKCK6__-Gqut5vhuzSpXzA) - News on cars in nepal and international countries.
-- [Nepal Revives](https://revivesnepal.com) - Produces contents like shorts, YouTube videos, mini-docs, blog articles, related to Nepali history, culture, religion and geo-politics with a motto of helping people understand Nepal better.
+- [Nepal Revives](https://www.youtube.com/@nepalrevives) - Produces contents like shorts, YouTube videos, mini-docs, blog articles, related to Nepali history, culture, religion and geo-politics with a motto of helping people understand Nepal better.
 - [Oliz Store](https://www.youtube.com/channel/UCYzJGfe3dXbLOifGwprNosg) - Gadget reviews.
 - [ON AIR](https://www.youtube.com/user/becomingsanjay) - Welcome to the official YouTube channel of Sanjay Silwal Gupta. We present you with diverse informative and entertaining segments with multiple Nepali extraordinaire belonging to various professional sectors.
 - [Padain](https://www.youtube.com/channel/UCydg2NoQN9lMTW1VIMlbGiA/) - Padain.com

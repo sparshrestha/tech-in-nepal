@@ -57,7 +57,7 @@ npm run validate
 npm run build
 ```
 
-To check listing availability and report legacy HTTP redirects, run `npm run audit:http`.
+To find broken links and legacy HTTP redirects, run `npm run audit:http`. The site shows a red warning only on links that are clearly broken: a missing page, a missing domain or a wrong certificate.
 
 CI runs the same catalog checks. A maintainer may edit a description for neutrality or ask for evidence of relevance before merging.
 
