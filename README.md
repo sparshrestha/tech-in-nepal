@@ -144,6 +144,7 @@ Listings are reviewed against the public criteria in the [contribution guide](CO
 - [eparewa](https://www.eparewa.com/) - Nepal's Smartest News Platform, National News Aggregator Powered by AI. A product of Parewa Inc.
 
 ## Open Source
+- [erpnepal.org](https://erpnepal.org/) - Public website for erpnepal.org, a dedicated website for Nepal Compliance.
 - [Nepal Compliance](https://github.com/yarsa/nepal-compliance) - Free & Open Source ERP Software for Nepal with HR, Payroll & Accounting modules compliant with the existing laws of Nepal. Based on ERPNext by Frappe Technologies. Built by Yarsa Labs.
 
 ## Tech News
