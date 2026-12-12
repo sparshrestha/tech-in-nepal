@@ -1,7 +1,5 @@
 <div align="center">
 
-[![Tech in Nepal — A curated map of Nepal's technology ecosystem](.github/assets/tech-in-nepal-readme-hero.webp)](https://tech-in-nepal.sparsh.dev/)
-
 # Awesome List of Tech in Nepal
 
 [![Awesome](https://awesome.re/badge.svg)](https://awesome.re)
