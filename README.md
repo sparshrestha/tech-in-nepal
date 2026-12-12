@@ -113,7 +113,6 @@ Listings are reviewed against the public criteria in the [contribution guide](CO
 - [Driving Licence](https://edlvrs.dotm.gov.np/) - Links to the driving licence system for each of the seven provinces. Run by the Department of Transport Management.
 - [Hello Sarkar](https://gunaso.opmcm.gov.np/) - Send a complaint or suggestion to the government and track its progress. Run by the Office of the Prime Minister.
 - [Immigration Online Services](https://nepaliport.immigration.gov.np/) - Apply for, extend or convert a visa for Nepal. Run by the Department of Immigration.
-- [Inland Revenue Department](https://ird.gov.np/) - Tax notices, forms and guides, with access to online PAN, VAT and income tax services.
 - [Nagarik App](https://nagarikapp.gov.np/) - Government app that keeps official documents and public services in one place.
 - [National Examinations Board](https://neb.gov.np/) - Notices and results for national school-level exams, including Grade 12.
 - [National ID Pre-Enrollment](https://enrollment.donidcr.gov.np/PreEnrollment/) - Fill in National ID card details online before the enrollment visit.
@@ -123,6 +122,7 @@ Listings are reviewed against the public criteria in the [contribution guide](CO
 - [Public Service Commission](https://psc.gov.np/) - Lok Sewa Aayog's vacancies, exam schedules, syllabuses and results for government jobs.
 - [SDOC](https://sdoc.gov.np/) - Software Development and Operation Centre, which builds and connects software systems for government agencies.
 - [Social Security Fund](https://ssf.gov.np/) - Contribution-based social security for workers, with information for employers and contributors.
+- [Taxpayer Portal](https://taxpayerportalb.ird.gov.np/) - Register for PAN and VAT, file tax returns, search PANs and request refunds. Run by the Inland Revenue Department.
 
 
 ## Mobile Apps
