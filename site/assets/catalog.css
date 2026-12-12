@@ -382,7 +382,6 @@ svg {
 }
 
 .hero {
-  border-bottom: 1px solid var(--line);
   background: var(--paper);
 }
 
@@ -417,7 +416,6 @@ svg {
   position: sticky;
   z-index: 40;
   top: var(--header-height);
-  border-bottom: 1px solid var(--line);
   background: color-mix(in srgb, var(--paper) 94%, transparent);
   backdrop-filter: blur(10px);
 }

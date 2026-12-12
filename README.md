@@ -1,14 +1,30 @@
-[![Awesome](https://awesome.re/badge.svg)](https://awesome.re)
-
-# Awesome List of Tech in Nepal
+<div align="center">
 
 [![Tech in Nepal — A curated map of Nepal's technology ecosystem](.github/assets/tech-in-nepal-readme-hero.webp)](https://tech-in-nepal.sparsh.dev/)
 
-A curated list of startups, companies, products, communities and models of entrepreneurship connected to Nepal's technology ecosystem.
+# Awesome List of Tech in Nepal
 
-## **[Browse the searchable web catalog](https://tech-in-nepal.sparsh.dev/)**
+[![Awesome](https://awesome.re/badge.svg)](https://awesome.re)
 
-This is a curation, not an exhaustive collection. Listings are alphabetical in order, community-maintained and do not constitute an endorsement.
+Companies, apps, communities, government services and people building technology in Nepal, in one searchable place.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://tech-in-nepal.sparsh.dev/stats-dark.svg" />
+  <img src="https://tech-in-nepal.sparsh.dev/stats-light.svg" alt="Number of listings, categories and contributors" />
+</picture>
+
+**[Browse the directory](https://tech-in-nepal.sparsh.dev/)** · **[Add a listing](https://tech-in-nepal.sparsh.dev/add/)** · [Quick answers](https://tech-in-nepal.sparsh.dev/#faq)
+
+<a href="https://tech-in-nepal.sparsh.dev/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme-screenshot-dark.webp" />
+    <img src=".github/assets/readme-screenshot-light.webp" width="800" alt="The directory website, showing the search bar, category sidebar and Mobile Apps listings such as eSewa and Foodmandu" />
+  </picture>
+</a>
+
+</div>
+
+This is a curation, not an exhaustive collection. Listings are alphabetical, community-maintained and not an endorsement.
 
 ## Contributing
 

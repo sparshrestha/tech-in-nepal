@@ -7,6 +7,7 @@ import { categoryMeta, renderCategoryIcon } from "./category-meta.mjs";
 import { avatarUrl, renderContributorsSvg } from "./contributors.mjs";
 import { loadListingDates } from "./listing-dates.mjs";
 import { escapeHtml, INITIAL_VISIBLE_CARDS, renderCard, renderMonogram } from "./render-card.mjs";
+import { renderStatsSvg } from "./stats-svg.mjs";
 
 const NEW_LISTING_DAYS = 60;
 const RECENT_LISTING_COUNT = 8; // Smaller screens show fewer, see .recent__list in catalog.css.
@@ -384,6 +385,12 @@ const renderedAddPage = replaceTokens(addTemplate, {
   DESCRIPTION_MAX
 });
 
+const stats = [
+  [catalog.items.length, "listings"],
+  [catalog.categories.length, "categories"],
+  ...(contributors.length > 0 ? [[contributors.length, "contributors"]] : [])
+];
+
 const publicCatalog = {
   version: 1,
   counts: {
@@ -421,6 +428,8 @@ await Promise.all([
   ...(contributors.length > 0
     ? [writeFile(path.join(outputDirectory, "contributors.svg"), renderContributorsSvg(contributors))]
     : []),
+  writeFile(path.join(outputDirectory, "stats-light.svg"), renderStatsSvg(stats, "light")),
+  writeFile(path.join(outputDirectory, "stats-dark.svg"), renderStatsSvg(stats, "dark")),
   writeFile(path.join(outputDirectory, "llms.txt"), renderLlmsText(catalog, config, canonicalUrl)),
   writeFile(path.join(outputDirectory, ".nojekyll"), ""),
   writeFile(
