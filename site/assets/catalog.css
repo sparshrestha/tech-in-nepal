@@ -1013,6 +1013,17 @@ svg {
   padding: 0 0 18px 18px;
 }
 
+.faq__item ul {
+  display: grid;
+  margin: 0;
+  padding: 0 0 18px 36px;
+  gap: 10px;
+}
+
+.faq__item strong {
+  color: var(--ink);
+}
+
 .faq__item a {
   color: var(--ink);
   text-underline-offset: 3px;
@@ -1123,6 +1134,36 @@ svg {
 .site-footer__links a:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.contributors {
+  grid-column: 1 / -1;
+}
+
+.contributors h2 {
+  margin: 0 0 12px;
+  font-size: var(--font-size-min);
+  font-weight: 650;
+}
+
+.contributors ul {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  gap: 8px;
+  list-style: none;
+}
+
+.contributors a {
+  display: block;
+  border-radius: 50%;
+}
+
+.contributors img {
+  display: block;
+  border-radius: 50%;
+  background: var(--paper-deep);
 }
 
 .site-footer__copyright {
@@ -1254,6 +1295,7 @@ svg {
     grid-template-columns: 1fr;
   }
 
+  .contributors,
   .site-footer__copyright {
     grid-column: 1;
   }

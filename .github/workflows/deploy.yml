@@ -44,10 +44,12 @@ jobs:
         id: build
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           npm test
           npm run audit:http -- --output=/tmp/link-status.json
-          LINK_STATUS_FILE=/tmp/link-status.json npm run build
+          node scripts/contributors.mjs --output=/tmp/contributors.json
+          CONTRIBUTORS_FILE=/tmp/contributors.json LINK_STATUS_FILE=/tmp/link-status.json npm run build
           echo "link-failures=$(jq -c .failures /tmp/link-status.json)" >> "$GITHUB_OUTPUT"
 
       - name: Upload Pages artifact

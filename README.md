@@ -189,6 +189,12 @@ Listings are reviewed against the public criteria in the [contribution guide](CO
   </picture>
 </a>
 
+## Contributors
+
+Thanks to everyone who has added, fixed or suggested a listing.
+
+[![Contributors](https://tech-in-nepal.sparsh.dev/contributors.svg)](https://github.com/sparshrestha/tech-in-nepal/graphs/contributors)
+
 ## License
 
 Tech in Nepal uses separate licenses for software and content:

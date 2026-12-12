@@ -105,13 +105,21 @@ jobs:
           REPO: ${{ github.repository }}
           SUMMARY: ${{ steps.change.outputs.summary }}
           NUMBER: ${{ github.event.issue.number }}
+          REQUESTER: ${{ github.event.issue.user.login }}
+          REQUESTER_ID: ${{ github.event.issue.user.id }}
+          REQUESTER_TYPE: ${{ github.event.issue.user.type }}
         run: |
           branch="listing/issue-$NUMBER"
           git config user.name "github-actions[bot]"
-          git config user.email "41898729+github-actions[bot]@users.noreply.github.com"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$branch"
           git add README.md
-          git commit -m "$SUMMARY" -m "Closes #$NUMBER"
+          # Credit the person who asked for the change, not only the bot.
+          credit=""
+          if [ "$REQUESTER_TYPE" = "User" ]; then
+            credit="Co-authored-by: $REQUESTER <$REQUESTER_ID+$REQUESTER@users.noreply.github.com>"
+          fi
+          git commit -m "$SUMMARY" -m "Closes #$NUMBER" ${credit:+-m "$credit"}
           git push --force origin "HEAD:refs/heads/$branch"
 
           { cat "$RUNNER_TEMP/listing-comment.md"; printf '\nCloses #%s\n' "$NUMBER"; } > "$RUNNER_TEMP/pr-body.md"
@@ -128,7 +136,7 @@ jobs:
           REPO: ${{ github.repository }}
           URL: ${{ steps.pr.outputs.url }}
         run: |
-          if gh pr merge "$URL" --repo "$REPO" --squash --delete-branch; then
+          if gh pr merge "$URL" --repo "$REPO" --squash --delete-branch --body "$(git log -1 --format=%b)"; then
             echo "merged=true" >> "$GITHUB_OUTPUT"
           else
             echo "merged=false" >> "$GITHUB_OUTPUT"

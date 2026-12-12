@@ -4,6 +4,7 @@ import path from "node:path";
 import { DESCRIPTION_MAX } from "../site/assets/listing-rules.js";
 import { catalogSummary, parseCatalog, validateCatalog } from "./catalog.mjs";
 import { categoryMeta, renderCategoryIcon } from "./category-meta.mjs";
+import { avatarUrl, renderContributorsSvg } from "./contributors.mjs";
 import { loadListingDates } from "./listing-dates.mjs";
 import { escapeHtml, INITIAL_VISIBLE_CARDS, renderCard, renderMonogram } from "./render-card.mjs";
 
@@ -134,6 +135,26 @@ function renderRecentListings(catalog, dates) {
                 .join("")}
             </ul>
           </div>
+        </section>`;
+}
+
+function renderContributors(contributors) {
+  if (contributors.length === 0) return "";
+
+  return `
+        <section class="contributors" aria-labelledby="contributors-heading">
+          <h2 id="contributors-heading">Thanks to everyone who helped</h2>
+          <ul>${contributors
+            .map(
+              (contributor) => `
+            <li>
+              <a href="https://github.com/${escapeHtml(contributor.login)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(contributor.login)}">
+                <img src="${escapeHtml(avatarUrl(contributor, 80))}" alt="${escapeHtml(contributor.login)}" width="40" height="40" loading="lazy" />
+              </a>
+            </li>`
+            )
+            .join("")}
+          </ul>
         </section>`;
 }
 
@@ -286,6 +307,9 @@ if (validationErrors.length > 0) {
   throw new Error(`Catalog validation failed:\n${validationErrors.map((error) => `- ${error}`).join("\n")}`);
 }
 
+const contributors = process.env.CONTRIBUTORS_FILE
+  ? JSON.parse(await readFile(process.env.CONTRIBUTORS_FILE, "utf8"))
+  : [];
 const listingDates = await loadListingDates(root);
 const buildTime = new Date();
 
@@ -310,6 +334,7 @@ const renderedHtml = replaceTokens(template, {
   CATEGORY_NAV: renderCategoryNav(catalog.categories),
   CATEGORY_SECTIONS: renderCategorySections(catalog.categories, linkStatus, listingDates, buildTime),
   CATEGORY_TILES: renderCategoryTiles(catalog.categories),
+  CONTRIBUTORS: renderContributors(contributors),
   DESCRIPTION: escapeHtml(config.description),
   RECENT_LISTINGS: renderRecentListings(catalog, listingDates),
   STRUCTURED_DATA: renderStructuredData(catalog, config, canonicalUrl),
@@ -361,6 +386,9 @@ await Promise.all([
   writeFile(path.join(outputDirectory, "catalog.json"), `${JSON.stringify(publicCatalog, null, 2)}\n`),
   // Read back by the next link check to tell how long each link has been broken.
   writeFile(path.join(outputDirectory, "link-status.json"), `${JSON.stringify(linkStatus, null, 2)}\n`),
+  ...(contributors.length > 0
+    ? [writeFile(path.join(outputDirectory, "contributors.svg"), renderContributorsSvg(contributors))]
+    : []),
   writeFile(path.join(outputDirectory, "llms.txt"), renderLlmsText(catalog, config, canonicalUrl)),
   writeFile(path.join(outputDirectory, ".nojekyll"), ""),
   writeFile(
