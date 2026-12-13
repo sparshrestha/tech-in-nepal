@@ -65,6 +65,7 @@ Listings are reviewed against the public criteria in the [contribution guide](CO
 - [Evolve](https://www.evolveasia.co/) - We are a tech startup looking to disrupt the USD 2 Billion FMCG industry in Nepal and then beyond.
 - [EwanByte](https://ewanbyte.com/) - EwanByte is a product-based organization focused on building high-quality mobile applications and web solutions. Located in Rupandehi, EwanByte specializes in developing scalable, user-centric digital products that address real-world problems through modern technology and thoughtful design.
 - [F1Soft](https://f1soft.com/) - Our solutions connect people to financial services in simple, secure and affordable ways.
+- [Fivizo Tech and Marketing](https://fivizo.com/) - Website design, development & SEO company in Lalitpur, Nepal. Also IT services, digital marketing & custom software. Founded 2025.
 - [Fusemachines Inc.](https://www.fusemachines.com/) - Fusemachines is positioned to disrupt the business landscape through our AI Talent Solutions
 - [Genese Solution Limited](https://www.genesesolution.com/) - A leading global Software Development & Cloud Consulting Company
 - [Janaki Tech](http://janakitech.com/) - Janaki Technology
