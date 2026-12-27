@@ -19,7 +19,7 @@ import {
   parseIssueForm,
   urlErrors
 } from "../site/assets/listing-rules.js";
-import { parseCatalog, validateCatalog } from "./catalog.mjs";
+import { parseCatalog, slugify, validateCatalog } from "./catalog.mjs";
 
 export const COMMENT_MARKER = "<!-- listing-bot:preview -->";
 
@@ -118,11 +118,14 @@ export function buildChange(fields, readme) {
 
   const verb = isAdd ? "Add" : isUpdate ? "Update" : "Remove";
   const subject = isRemove ? existing.name : fields.name;
+  const category = isRemove ? existing.category : fields.category;
   return {
     errors,
     warnings,
     summary: `${verb} listing: ${subject}`,
-    category: isRemove ? existing.category : fields.category,
+    name: subject,
+    category,
+    categoryId: slugify(category),
     removed: existing ? readme.split("\n")[existing.line - 1] : undefined,
     added: line,
     readme: nextReadme
@@ -160,8 +163,36 @@ export function previewComment(result) {
   return parts.join("\n\n") + "\n";
 }
 
-export function appliedComment(result) {
-  return [`Applied: **${result.summary}** in _${result.category}_.`, diffBlock(result), "The site redeploys in a few minutes. Thank you!"].join("\n\n") + "\n";
+function listingUrl(siteUrl, result) {
+  if (!siteUrl || !result.added || !result.name) return "";
+  try {
+    const url = new URL(siteUrl);
+    if (result.categoryId) url.searchParams.set("category", result.categoryId);
+    url.searchParams.set("q", result.name);
+    return url.toString();
+  } catch {
+    return "";
+  }
+}
+
+export function appliedComment(result, { siteUrl = "", repositoryUrl = "" } = {}) {
+  const parts = [`Applied: **${result.summary}** in _${result.category}_.`, diffBlock(result)];
+  if (result.added) {
+    const shareUrl = listingUrl(siteUrl, result);
+    const repoLink = repositoryUrl ? `[the repository](${repositoryUrl})` : "the repository";
+    const actions = repositoryUrl
+      ? `starring ${repoLink}, sharing your listing, or adding the [Listed on Tech in Nepal badge](${repositoryUrl}/blob/main/CONTRIBUTING.md#badge) to your site or README`
+      : `starring ${repoLink} or sharing your listing`;
+    parts.push(
+      shareUrl
+        ? `The site redeploys in a few minutes — once live, you can view and share it at [Tech in Nepal](${shareUrl}).`
+        : "The site redeploys in a few minutes.",
+      `Thank you for contributing! If you'd like to help more people discover Tech in Nepal, consider ${actions}.`
+    );
+  } else {
+    parts.push("The site redeploys in a few minutes. Thank you!");
+  }
+  return parts.join("\n\n") + "\n";
 }
 
 // The GitHub form starts every title with "[Listing]: " whatever the change type.
@@ -187,8 +218,13 @@ async function main() {
 
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
   const readmePath = path.join(root, "README.md");
-  const event = JSON.parse(await readFile(process.env.GITHUB_EVENT_PATH, "utf8"));
-  const readme = await readFile(readmePath, "utf8");
+  const [eventSource, readme, configSource] = await Promise.all([
+    readFile(process.env.GITHUB_EVENT_PATH, "utf8"),
+    readFile(readmePath, "utf8"),
+    readFile(path.join(root, "site.config.json"), "utf8")
+  ]);
+  const event = JSON.parse(eventSource);
+  const config = JSON.parse(configSource);
   const fields = parseIssueForm(event.issue.body);
   const result = buildChange(fields, readme);
   const commentPath = path.join(process.env.RUNNER_TEMP ?? os.tmpdir(), "listing-comment.md");
@@ -203,7 +239,10 @@ async function main() {
   }
 
   await writeFile(readmePath, result.readme);
-  await writeFile(commentPath, appliedComment(result));
+  await writeFile(
+    commentPath,
+    appliedComment(result, { siteUrl: config.url, repositoryUrl: config.repositoryUrl })
+  );
   await setOutput("summary", result.summary.replace(/[\r\n]/g, " "));
   console.log(result.summary);
 }

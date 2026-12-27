@@ -2,9 +2,7 @@
   const root = document.documentElement;
   const themeToggles = [...document.querySelectorAll("[data-theme-toggle]")];
   const themeColor = document.querySelector('meta[name="theme-color"]');
-  const githubLink = document.querySelector("[data-github-repository]");
-  const githubStars = document.querySelector("[data-github-stars]");
-  const githubStarCount = document.querySelector("[data-github-star-count]");
+  const githubLinks = [...document.querySelectorAll("[data-github-repository]")];
   const backToTop = document.querySelector("[data-back-to-top]");
   const searchInput = document.querySelector("[data-search-input]");
   const searchStatus = document.querySelector("[data-search-status]");
@@ -49,7 +47,7 @@
   });
 
   async function loadGithubStars() {
-    if (!githubLink || !githubStars || !githubStarCount) return;
+    if (githubLinks.length === 0) return;
 
     try {
       const response = await fetch("https://api.github.com/repos/sparshrestha/tech-in-nepal");
@@ -60,12 +58,18 @@
       if (!Number.isInteger(count) || count < 0) return;
 
       const formattedCount = count.toLocaleString("en-US");
-      githubStarCount.textContent = formattedCount;
-      githubStars.classList.add("is-visible");
-      githubLink.setAttribute(
-        "aria-label",
-        `Tech in Nepal on GitHub, ${formattedCount} ${count === 1 ? "star" : "stars"}`
-      );
+      const starWord = count === 1 ? "star" : "stars";
+
+      for (const link of githubLinks) {
+        const stars = link.querySelector("[data-github-stars]");
+        const starCount = link.querySelector("[data-github-star-count]");
+        if (stars && starCount) {
+          starCount.textContent = formattedCount;
+          stars.classList.add("is-visible");
+        }
+        const label = link.dataset.githubLabel || "Tech in Nepal on GitHub";
+        link.setAttribute("aria-label", `${label}, ${formattedCount} ${starWord}`);
+      }
     } catch {
       // Keep the GitHub link usable when the request fails.
     }

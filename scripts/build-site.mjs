@@ -7,6 +7,7 @@ import { categoryMeta, renderCategoryIcon } from "./category-meta.mjs";
 import { avatarUrl, renderContributorsSvg } from "./contributors.mjs";
 import { loadListingDates } from "./listing-dates.mjs";
 import { escapeHtml, INITIAL_VISIBLE_CARDS, renderCard, renderMonogram } from "./render-card.mjs";
+import { renderBadgeSvg } from "./badge-svg.mjs";
 import { renderStatsSvg } from "./stats-svg.mjs";
 
 const NEW_LISTING_DAYS = 60;
@@ -431,6 +432,8 @@ await Promise.all([
     : []),
   writeFile(path.join(outputDirectory, "stats-light.svg"), renderStatsSvg(stats, "light")),
   writeFile(path.join(outputDirectory, "stats-dark.svg"), renderStatsSvg(stats, "dark")),
+  writeFile(path.join(outputDirectory, "badge-light.svg"), renderBadgeSvg("light")),
+  writeFile(path.join(outputDirectory, "badge-dark.svg"), renderBadgeSvg("dark")),
   writeFile(path.join(outputDirectory, "llms.txt"), renderLlmsText(catalog, config, canonicalUrl)),
   writeFile(path.join(outputDirectory, ".nojekyll"), ""),
   writeFile(

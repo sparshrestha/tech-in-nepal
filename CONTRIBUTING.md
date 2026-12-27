@@ -69,6 +69,42 @@ CI runs the same catalog checks. A maintainer may edit a description for neutral
 
 Use the same pull-request or listing-request process for a correction, rebrand, broken URL or removal. Include a short explanation and a reliable source when the reason is not visible from the linked page.
 
+## Badge
+
+If your company, project, blog or community is listed in Tech in Nepal, you can optionally display a badge on your website or GitHub README.
+
+<a href="https://github.com/sparshrestha/tech-in-nepal">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://tech-in-nepal.sparsh.dev/badge-dark.svg" />
+    <img src="https://tech-in-nepal.sparsh.dev/badge-light.svg" alt="Listed on Tech in Nepal" width="180" height="44" />
+  </picture>
+</a>
+
+**Markdown (light):**
+
+```markdown
+[![Listed on Tech in Nepal](https://tech-in-nepal.sparsh.dev/badge-light.svg)](https://github.com/sparshrestha/tech-in-nepal)
+```
+
+**Markdown (dark):**
+
+```markdown
+[![Listed on Tech in Nepal](https://tech-in-nepal.sparsh.dev/badge-dark.svg)](https://github.com/sparshrestha/tech-in-nepal)
+```
+
+**HTML (adapts to light and dark mode):**
+
+```html
+<a href="https://github.com/sparshrestha/tech-in-nepal" target="_blank" rel="noopener noreferrer">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://tech-in-nepal.sparsh.dev/badge-dark.svg" />
+    <img src="https://tech-in-nepal.sparsh.dev/badge-light.svg" alt="Listed on Tech in Nepal" width="180" height="44" />
+  </picture>
+</a>
+```
+
+You can also link the badge directly to your listing on [tech-in-nepal.sparsh.dev](https://tech-in-nepal.sparsh.dev/).
+
 ## Contribution licensing
 
 By submitting a contribution to this repository, you agree that:

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { parseIssueForm } from "../site/assets/listing-rules.js";
-import { buildChange, previewComment, retitle } from "../scripts/listing-from-issue.mjs";
+import { appliedComment, buildChange, previewComment, retitle } from "../scripts/listing-from-issue.mjs";
 
 const readme = `## Table of index
 - [Software Companies](#software-companies)
@@ -135,4 +135,27 @@ test("titles an issue by its change type and keeps titles written by hand", () =
   assert.equal(title("Remove listing: Alpha Labs (broken link)", remove), null);
   assert.equal(title("Please add my company", add), null);
   assert.equal(title("[Listing]: x", { changeType: "Add a listing" }), null);
+});
+
+test("includes a shareable listing link and star prompt when a listing is added or updated", () => {
+  const added = buildChange(parseIssueForm(issueBody(add)), readme);
+  const comment = appliedComment(added, {
+    siteUrl: "https://tech-in-nepal.sparsh.dev",
+    repositoryUrl: "https://github.com/sparshrestha/tech-in-nepal"
+  });
+  assert.match(comment, /https:\/\/tech-in-nepal\.sparsh\.dev\/\?category=software-companies&q=Beta\+Works/);
+  assert.match(comment, /starring \[the repository\]\(https:\/\/github\.com\/sparshrestha\/tech-in-nepal\)/);
+  assert.match(comment, /Listed on Tech in Nepal badge\]\(https:\/\/github\.com\/sparshrestha\/tech-in-nepal\/blob\/main\/CONTRIBUTING\.md#badge\)/);
+
+  const removed = buildChange(
+    { changeType: "Remove a listing", existingUrl: "https://alpha.example.com/", description: "Closed." },
+    readme
+  );
+  const removedComment = appliedComment(removed, {
+    siteUrl: "https://tech-in-nepal.sparsh.dev",
+    repositoryUrl: "https://github.com/sparshrestha/tech-in-nepal"
+  });
+  assert.doesNotMatch(removedComment, /starring/);
+  assert.doesNotMatch(removedComment, /\?category=/);
+  assert.match(removedComment, /The site redeploys in a few minutes\. Thank you!/);
 });

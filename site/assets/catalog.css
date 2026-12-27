@@ -1278,27 +1278,41 @@ mark {
   color: var(--ink-soft);
 }
 
-.contribute-callout__inner > a {
+.contribute-callout__actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.contribute-callout__primary,
+.contribute-callout__secondary {
   display: inline-flex;
   min-height: 50px;
   flex: 0 0 auto;
   align-items: center;
   gap: 10px;
   padding: 12px 18px;
-  border: 1px solid var(--ink);
   border-radius: var(--radius);
-  background: var(--ink);
-  color: var(--paper);
   font-size: 1rem;
   font-weight: 750;
   text-decoration: none;
+  transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease;
 }
 
-.contribute-callout__inner > a:hover {
+.contribute-callout__primary:hover,
+.contribute-callout__secondary:hover {
   transform: translateY(-1px);
 }
 
-.contribute-callout__inner > a svg {
+.contribute-callout__primary {
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.contribute-callout__primary svg {
   width: 15px;
   height: 15px;
   fill: none;
@@ -1306,6 +1320,27 @@ mark {
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 1.6;
+}
+
+.contribute-callout__secondary {
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.contribute-callout__secondary:hover {
+  border-color: var(--ink);
+}
+
+.contribute-callout__secondary > svg {
+  width: 19px;
+  height: 19px;
+  fill: currentColor;
+}
+
+.contribute-callout__secondary .github-link__stars {
+  padding-left: 10px;
+  border-left: 1px solid var(--line);
 }
 
 .site-footer {
@@ -1428,7 +1463,7 @@ mark {
     gap: 10px;
   }
 
-  .site-nav > .github-link {
+  .nav-menu ~ .github-link {
     display: none;
   }
 
