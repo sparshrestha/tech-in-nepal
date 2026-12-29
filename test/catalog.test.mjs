@@ -94,6 +94,28 @@ test("marks new listings and collapses cards after the first nine", () => {
   assert.match(renderCard(item, 9), /is-initially-hidden/);
 });
 
+test("marks official .gov.np listings with a verified pill while keeping one card link", () => {
+  const html = renderCard(
+    {
+      name: "Nepal Passport",
+      url: "https://nepalpassport.gov.np/",
+      description: "Apply for an e-passport.",
+      category: "Government Services",
+      categoryId: "government-services",
+      domain: "nepalpassport.gov.np"
+    },
+    0,
+    { addedOn: new Date("2026-12-01T00:00:00Z") }
+  );
+
+  const links = html.match(/<a\b[^>]*>/g) ?? [];
+  assert.equal(links.length, 1);
+  assert.match(html, /class="listing-card__verified"/);
+  assert.match(html, /data-is-gov="true"/);
+  assert.match(html, /data-added="2026-12-01"/);
+  assert.match(html, /data-card-info/);
+});
+
 test("reports malformed listing rows instead of silently dropping them", () => {
   const malformed = validReadme.replace(
     "- [Example Labs](https://example.com/) - Builds useful software.",

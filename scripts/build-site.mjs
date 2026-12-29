@@ -2,6 +2,7 @@ import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { DESCRIPTION_MAX } from "../site/assets/listing-rules.js";
+import { QUICK_SEARCHES } from "../site/assets/search-helpers.js";
 import { catalogSummary, parseCatalog, validateCatalog } from "./catalog.mjs";
 import { categoryMeta, renderCategoryIcon } from "./category-meta.mjs";
 import { avatarUrl, renderContributorsSvg } from "./contributors.mjs";
@@ -14,6 +15,12 @@ const NEW_LISTING_DAYS = 60;
 const RECENT_LISTING_COUNT = 8; // Smaller screens show fewer, see .recent__list in catalog.css.
 const RECENT_LISTINGS_PER_CATEGORY = 2;
 const monthYear = new Intl.DateTimeFormat("en", { month: "short", year: "numeric", timeZone: "UTC" });
+const fullDate = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC"
+});
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const outputDirectory = path.join(root, "_site");
@@ -204,6 +211,15 @@ function renderCategoryChoices(categories) {
     .join("");
 }
 
+function renderQuickSearchChips() {
+  return QUICK_SEARCHES.map(
+    (chip) => `
+          <button class="quick-chip" type="button" data-quick-search="${escapeHtml(chip.query)}">
+            ${escapeHtml(chip.label)}
+          </button>`
+  ).join("");
+}
+
 function renderCategorySections(categories, linkStatus, dates, now) {
   const newSince = now.getTime() - NEW_LISTING_DAYS * 24 * 60 * 60 * 1000;
 
@@ -212,9 +228,12 @@ function renderCategorySections(categories, linkStatus, dates, now) {
       const cards = category.items
         .map((item, index) => {
           const addedOn = dates?.addedOn(item.url);
+          const failureReason = linkStatus.failures[item.url]?.reason ?? "";
           return renderCard(item, index, {
-            isBroken: Boolean(linkStatus.failures[item.url]?.reason),
-            isNew: Boolean(addedOn && addedOn.getTime() >= newSince)
+            isBroken: Boolean(failureReason),
+            brokenReason: failureReason,
+            isNew: Boolean(addedOn && addedOn.getTime() >= newSince),
+            addedOn
           });
         })
         .join("");
@@ -316,6 +335,8 @@ const [
   configSource,
   stylesheetSource,
   clientScriptSource,
+  searchHelpersSource,
+  listingRulesSource,
   addTemplate,
   addStylesheetSource,
   addScriptSource
@@ -325,6 +346,8 @@ const [
   readFile(path.join(root, "site.config.json"), "utf8"),
   readFile(path.join(sourceDirectory, "assets/catalog.css"), "utf8"),
   readFile(path.join(sourceDirectory, "assets/main.js"), "utf8"),
+  readFile(path.join(sourceDirectory, "assets/search-helpers.js"), "utf8"),
+  readFile(path.join(sourceDirectory, "assets/listing-rules.js"), "utf8"),
   readFile(path.join(sourceDirectory, "add/index.html"), "utf8"),
   readFile(path.join(sourceDirectory, "assets/add.css"), "utf8"),
   readFile(path.join(sourceDirectory, "assets/add.js"), "utf8")
@@ -357,7 +380,7 @@ const sharedTokens = {
   ASSET_BASE: escapeHtml(assetBase),
   OG_IMAGE_URL: escapeHtml(socialImageUrl),
   REPOSITORY_URL: escapeHtml(config.repositoryUrl),
-  SCRIPT_REVISION: assetRevision(clientScriptSource),
+  SCRIPT_REVISION: assetRevision(clientScriptSource + searchHelpersSource + listingRulesSource),
   SITE_TITLE: escapeHtml(config.title),
   STYLESHEET_REVISION: assetRevision(stylesheetSource)
 };
@@ -371,10 +394,12 @@ const renderedHtml = replaceTokens(template, {
   CATEGORY_TILES: renderCategoryTiles(catalog.categories),
   CONTRIBUTORS: renderContributors(contributors),
   DESCRIPTION: escapeHtml(config.description),
+  QUICK_SEARCH_CHIPS: renderQuickSearchChips(),
   RECENT_LISTINGS: renderRecentListings(catalog, listingDates),
   STRUCTURED_DATA: renderStructuredData(catalog, config, canonicalUrl),
   TOTAL_CATEGORIES: catalog.categories.length,
   TOTAL_LISTINGS: catalog.items.length,
+  UPDATED_DATE: escapeHtml(fullDate.format(buildTime)),
   YEAR: buildTime.getUTCFullYear()
 });
 

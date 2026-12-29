@@ -41,7 +41,7 @@
     </script>
     <script type="application/ld+json">{{STRUCTURED_DATA}}</script>
   </head>
-  <body>
+  <body data-repository="{{REPOSITORY_URL}}" data-asset-base="{{ASSET_BASE}}">
     <a class="skip-link" href="#catalog">Skip to directory</a>
 
     <header class="site-header">
@@ -120,18 +120,38 @@
             <div class="search-field">
               <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="m13 13 4 4" /></svg>
               <label class="visually-hidden" for="catalog-search">Search the directory</label>
-              <input id="catalog-search" type="search" placeholder="Search companies, products and resources…" autocomplete="off" data-search-input />
+              <input
+                id="catalog-search"
+                type="search"
+                placeholder="Search companies, apps, or Nepali terms (e.g. paisa, राहदानी, wifi)…"
+                autocomplete="off"
+                data-search-input
+              />
               <kbd data-search-shortcut>/</kbd>
             </div>
-            <div class="directory-tools__status">
-              <p class="search-status" aria-live="polite" data-search-status>Showing all {{TOTAL_LISTINGS}} listings</p>
+
+            <div class="quick-searches" data-quick-searches aria-label="Popular searches">
+              <div class="quick-searches__list">{{QUICK_SEARCH_CHIPS}}</div>
+            </div>
+
+            <div class="directory-tools__status" data-directory-status hidden>
+              <div class="search-status-wrap">
+                <p class="search-status" aria-live="polite" data-search-status></p>
+                <span class="search-mode-pill" data-search-mode hidden></span>
+              </div>
               <button class="clear-filters" type="button" data-clear-filters hidden>Clear filters</button>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Shown while searching or filtering, in place of the category tiles below. -->
+      <!-- Desktop grouped search match summary when a query spans multiple categories. -->
+      <div class="shell search-jumps" data-search-jumps hidden>
+        <span class="search-jumps__label">Matches in:</span>
+        <div class="search-jumps__list" data-search-jumps-list></div>
+      </div>
+
+      <!-- Shown while searching or filtering on smaller screens, in place of the category tiles below. -->
       <div class="shell category-bar" data-category-bar hidden>
         <nav class="category-nav" aria-label="Directory categories">
           <ul data-category-row>{{CATEGORY_NAV}}</ul>
@@ -189,12 +209,16 @@
               <p><a href="{{ASSET_BASE}}/add/">Fill in the short form</a>. You need a link, a name, a category and one line about it, plus a free GitHub account to submit.</p>
             </details>
             <details class="faq__item">
+              <summary>How does search work?</summary>
+              <p>Search runs 100% locally in your browser with zero tracking.</p>
+            </details>
+            <details class="faq__item">
               <summary>When will it show up?</summary>
               <p>After a maintainer has looked at it. Once approved, it is usually live within minutes.</p>
             </details>
             <details class="faq__item">
               <summary>Something is wrong or out of date. Can I fix it?</summary>
-              <p>Please do. <a href="{{REPOSITORY_URL}}/issues/new?template=listing.yml">Send a correction or ask for a removal</a> and say what changed.</p>
+              <p>Please do. Click the info icon on any listing card for a prefilled correction link, or <a href="{{REPOSITORY_URL}}/issues/new?template=listing.yml">open a listing request on GitHub</a> and say what changed.</p>
             </details>
             <details class="faq__item">
               <summary>What does the red warning sign mean?</summary>
@@ -221,9 +245,9 @@
       <section class="contribute-callout">
         <div class="shell contribute-callout__inner">
           <div>
-            <p class="section-heading__eyebrow">Contribute local knowledge</p>
-            <h2>Help map Nepal's technology ecosystem.</h2>
-            <p>Fill in a short form to add, update or remove a listing. A maintainer reviews it and it goes live once approved.</p>
+            <p class="section-heading__eyebrow">Free &amp; Open List of Tech in Nepal</p>
+            <h2>Contribute to Nepal's tech ecosystem.</h2>
+            <p>Add or update a listing. Once reviewed, it goes live.</p>
           </div>
           <div class="contribute-callout__actions">
             <a class="contribute-callout__primary" href="{{ASSET_BASE}}/add/">
@@ -250,11 +274,116 @@
       </section>
     </main>
 
-    <button class="back-to-top" type="button" data-back-to-top aria-label="Back to top" hidden>
-      <svg viewBox="0 0 20 20" aria-hidden="true">
-        <path d="m5 11 5-5 5 5M10 6v9" />
-      </svg>
-    </button>
+    <!-- URL-synced listing details, anti-phishing domain check & share dialog -->
+    <dialog class="detail-dialog" data-detail-dialog aria-labelledby="detail-dialog-title">
+      <div class="detail-dialog__surface">
+        <div class="detail-dialog__head">
+          <div class="detail-dialog__identity">
+            <span class="monogram" data-detail-monogram aria-hidden="true"></span>
+            <div>
+              <h2 id="detail-dialog-title" data-detail-title></h2>
+              <p class="detail-dialog__category" data-detail-category></p>
+            </div>
+          </div>
+          <button class="detail-dialog__close" type="button" data-detail-close aria-label="Close details">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" /></svg>
+          </button>
+        </div>
+
+        <div class="detail-dialog__badges" data-detail-badges></div>
+
+        <p class="detail-dialog__description" data-detail-description></p>
+
+        <div class="detail-dialog__trust" data-detail-trust>
+          <div class="detail-dialog__trust-domain">
+            <span class="detail-dialog__trust-label">Destination address</span>
+            <code data-detail-host></code>
+          </div>
+          <p class="detail-dialog__trust-note" data-detail-trust-note></p>
+          <a class="detail-dialog__visit" data-detail-visit href="#" target="_blank" rel="noopener noreferrer">
+            <span>Open website</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.25 3.5h7.25v7.25M12.25 3.75l-8.5 8.5" /></svg>
+          </a>
+        </div>
+
+        <dl class="detail-dialog__facts">
+          <div>
+            <dt>Link status</dt>
+            <dd data-detail-status>Checked daily</dd>
+          </div>
+          <div>
+            <dt>Listed since</dt>
+            <dd data-detail-added>Community catalog</dd>
+          </div>
+        </dl>
+
+        <div class="detail-dialog__actions">
+          <button class="detail-dialog__btn" type="button" data-detail-copy-url>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8" height="8" rx="1.5" /><path d="M3 11V4.5A1.5 1.5 0 0 1 4.5 3H11" /></svg>
+            <span data-detail-copy-url-label>Copy URL</span>
+          </button>
+          <button class="detail-dialog__btn" type="button" data-detail-copy>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="12" cy="3.5" r="1.75" /><circle cx="4" cy="8" r="1.75" /><circle cx="12" cy="12.5" r="1.75" /><path d="m5.6 7.1 4.8-2.7M5.6 8.9l4.8 2.7" /></svg>
+            <span data-detail-copy-label>Share listing</span>
+          </button>
+          <a class="detail-dialog__btn" data-detail-edit href="#" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2.5 13.5 5 5.5 13H3v-2.5l8-8Z" /></svg>
+            <span>Suggest edit</span>
+          </a>
+        </div>
+
+        <div class="detail-dialog__related" data-detail-related hidden>
+          <p class="detail-dialog__related-label" data-detail-related-label>More in this category</p>
+          <div class="detail-dialog__related-list" data-detail-related-list></div>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Local, privacy-first Quick Finder ("Ask") drawer -->
+    <aside class="ask-drawer" data-ask-drawer aria-label="Local quick finder" hidden>
+      <div class="ask-drawer__head">
+        <div>
+          <h2 class="ask-drawer__title">Quick finder</h2>
+          <p class="ask-drawer__privacy">100% local in your browser · Nothing leaves your device</p>
+        </div>
+        <button class="detail-dialog__close" type="button" data-ask-close aria-label="Close quick finder">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" /></svg>
+        </button>
+      </div>
+      <form class="ask-drawer__form" data-ask-form>
+        <label class="visually-hidden" for="ask-input">Ask what you are looking for</label>
+        <input
+          id="ask-input"
+          type="search"
+          placeholder="Ask in English or Nepali (e.g. wallet, राहदानी, ISP)…"
+          autocomplete="off"
+          data-ask-input
+        />
+        <button type="submit">Find</button>
+      </form>
+      <div class="ask-drawer__body" data-ask-body></div>
+    </aside>
+
+    <div class="floating-actions">
+      <button
+        class="ask-fab"
+        type="button"
+        data-ask-toggle
+        aria-expanded="false"
+        aria-label="Open local quick finder"
+      >
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="9" cy="9" r="5.5" />
+          <path d="m13.5 13.5 3.5 3.5" />
+        </svg>
+        <span>Ask</span>
+      </button>
+      <button class="back-to-top" type="button" data-back-to-top aria-label="Back to top" hidden>
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path d="m5 11 5-5 5 5M10 6v9" />
+        </svg>
+      </button>
+    </div>
 
     <footer class="site-footer">
       <div class="shell site-footer__inner">
@@ -276,7 +405,9 @@
           <a href="{{ASSET_BASE}}/catalog.json">Catalog JSON</a>
         </div>
         {{CONTRIBUTORS}}
-        <p class="site-footer__copyright">© {{YEAR}} Tech in Nepal contributors</p>
+        <p class="site-footer__copyright">
+          © {{YEAR}} Tech in Nepal contributors · Updated {{UPDATED_DATE}} · Links checked daily
+        </p>
       </div>
       <div class="site-footer__scene" aria-hidden="true">
         <img class="site-footer__scene-light" src="{{ASSET_BASE}}/assets/footer-scene-light.webp" alt="" width="1774" height="360" loading="lazy" />
@@ -284,6 +415,6 @@
       </div>
     </footer>
 
-    <script src="{{ASSET_BASE}}/assets/main.js?v={{SCRIPT_REVISION}}" defer></script>
+    <script type="module" src="{{ASSET_BASE}}/assets/main.js?v={{SCRIPT_REVISION}}"></script>
   </body>
 </html>
