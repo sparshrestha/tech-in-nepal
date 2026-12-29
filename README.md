@@ -4,25 +4,27 @@
 
 [![Awesome](https://awesome.re/badge.svg)](https://awesome.re)
 
-Companies, apps, communities, government services and people building technology in Nepal, in one searchable place.
+An open, community-curated directory of Nepal's technology ecosystem — software companies, startups, fintech and mobile apps, ISPs, cybersecurity firms, open-source projects, developer communities, tech news, and official `.gov.np` portals.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://tech-in-nepal.sparsh.dev/stats-dark.svg" />
   <img src="https://tech-in-nepal.sparsh.dev/stats-light.svg" alt="Number of listings, categories and contributors" />
 </picture>
 
-**[Browse the directory](https://tech-in-nepal.sparsh.dev/)** · **[Add a listing](https://tech-in-nepal.sparsh.dev/add/)** · [Quick answers](https://tech-in-nepal.sparsh.dev/#faq)
+**[Browse the directory](https://tech-in-nepal.sparsh.dev/)** · **[Status page](https://tech-in-nepal.sparsh.dev/status/)** · **[Add a listing](https://tech-in-nepal.sparsh.dev/add/)** · [Quick answers](https://tech-in-nepal.sparsh.dev/#faq)
 
 <a href="https://tech-in-nepal.sparsh.dev/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme-screenshot-dark.webp" />
-    <img src=".github/assets/readme-screenshot-light.webp" width="800" alt="The directory website, showing the search bar, category sidebar and Mobile Apps listings such as eSewa and Foodmandu" />
+    <img src=".github/assets/readme-screenshot-light.webp" width="800" alt="Tech in Nepal web directory showing instant search, category sidebar, and Nepal tech listings such as eSewa and Foodmandu" />
   </picture>
 </a>
 
 </div>
 
 This is a curation, not an exhaustive collection. Listings are alphabetical, community-maintained and not an endorsement.
+
+**Also available:** [Searchable web directory](https://tech-in-nepal.sparsh.dev/) (English, Roman Nepali & Devanagari search) · [6-hour `.gov.np` & link status page](https://tech-in-nepal.sparsh.dev/status/) · [`catalog.json`](https://tech-in-nepal.sparsh.dev/catalog.json) dataset · [`llms.txt`](https://tech-in-nepal.sparsh.dev/llms.txt) for AI tools.
 
 ## Contributing
 

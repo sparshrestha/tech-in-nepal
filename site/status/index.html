@@ -3,11 +3,12 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Status Page — {{SITE_TITLE}}</title>
+    <title>Status Page — Nepal Tech &amp; .gov.np Link Health | {{SITE_TITLE}}</title>
     <meta
       name="description"
-      content="Automated 6-hour link status checks for Nepal's technology directory and .gov.np portals."
+      content="Automated 6-hour link availability checks for Nepal's technology directory, ISPs, apps, and official .gov.np portals."
     />
+    <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#ffffff" />
     <link rel="canonical" href="{{STATUS_PAGE_URL}}" />
     <link rel="icon" href="{{ASSET_BASE}}/assets/favicon.svg" type="image/svg+xml" />
@@ -20,10 +21,12 @@
     <link rel="stylesheet" href="{{ASSET_BASE}}/assets/catalog.css?v={{STYLESHEET_REVISION}}" />
     <link rel="stylesheet" href="{{ASSET_BASE}}/assets/status.css?v={{STATUS_STYLESHEET_REVISION}}" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Status Page — {{SITE_TITLE}}" />
+    <meta property="og:site_name" content="{{SITE_TITLE}}" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="Status Page — Nepal Tech &amp; .gov.np Link Health | {{SITE_TITLE}}" />
     <meta
       property="og:description"
-      content="Automated 6-hour link status checks for Nepal's technology directory and .gov.np portals."
+      content="Automated 6-hour link availability checks for Nepal's technology directory, ISPs, apps, and official .gov.np portals."
     />
     <meta property="og:url" content="{{STATUS_PAGE_URL}}" />
     <meta property="og:image" content="{{OG_IMAGE_URL}}" />
@@ -32,8 +35,14 @@
     <meta property="og:image:height" content="887" />
     <meta property="og:image:alt" content="Tech in Nepal community-curated technology directory" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Status Page — Nepal Tech &amp; .gov.np Link Health | {{SITE_TITLE}}" />
+    <meta
+      name="twitter:description"
+      content="Automated 6-hour link availability checks for Nepal's technology directory and official .gov.np portals."
+    />
     <meta name="twitter:image" content="{{OG_IMAGE_URL}}" />
     <meta name="twitter:image:alt" content="Tech in Nepal community-curated technology directory" />
+    <script type="application/ld+json">{{STATUS_STRUCTURED_DATA}}</script>
     <script>
       (() => {
         let saved = null;

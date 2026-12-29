@@ -7,15 +7,20 @@ authors:
     given-names: Sparsh
     website: "https://sparsh.dev/"
   - name: "Tech in Nepal contributors"
-abstract: "A community-maintained directory of startups, companies, products, communities, and models of entrepreneurship connected to Nepal's technology ecosystem."
+abstract: "A community-maintained directory of software companies, startups, mobile apps, ISPs, cybersecurity firms, open-source projects, developer communities, tech media, and official .gov.np services connected to Nepal's technology ecosystem."
 license: CC-BY-4.0
 repository: "https://github.com/sparshrestha/tech-in-nepal"
 url: "https://tech-in-nepal.sparsh.dev/"
 keywords:
   - tech in Nepal
-  - technology
-  - startups
-  - companies
-  - products
+  - Nepal technology ecosystem
+  - software companies in Nepal
+  - Nepal IT companies
+  - Nepal startups
+  - Nepal mobile apps
+  - Nepal government services
+  - gov.np
+  - open source Nepal
+  - awesome list
   - directory
   - dataset

@@ -495,27 +495,123 @@ ${categories.join("\n")}
 `;
 }
 
-function renderStructuredData(catalog, config, canonicalUrl) {
+function serializeJsonLd(payload) {
+  return JSON.stringify(payload).replaceAll("<", "\\u003c");
+}
+
+function renderStructuredData(catalog, config, canonicalUrl, buildTime) {
   const payload = {
     "@context": "https://schema.org",
-    "@type": "CollectionPage",
-    name: config.title,
-    description: config.description,
-    url: canonicalUrl,
-    mainEntity: {
-      "@type": "ItemList",
-      numberOfItems: catalog.items.length,
-      itemListElement: catalog.items.map((item, index) => ({
-        "@type": "ListItem",
-        position: index + 1,
-        name: item.name,
-        url: item.url,
-        description: item.description
-      }))
-    }
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${canonicalUrl}#website`,
+        name: config.title,
+        description: config.description,
+        url: canonicalUrl,
+        inLanguage: "en",
+        potentialAction: {
+          "@type": "SearchAction",
+          target: `${canonicalUrl}?q={search_term_string}`,
+          "query-input": "required name=search_term_string"
+        }
+      },
+      {
+        "@type": "CollectionPage",
+        "@id": `${canonicalUrl}#collection`,
+        name: `${config.title} — Nepal Tech Companies, Startups, Apps & .gov.np Directory`,
+        description: config.description,
+        url: canonicalUrl,
+        inLanguage: "en",
+        dateModified: buildTime.toISOString(),
+        license: "https://creativecommons.org/licenses/by/4.0/",
+        isPartOf: { "@id": `${canonicalUrl}#website` },
+        mainEntity: {
+          "@type": "ItemList",
+          numberOfItems: catalog.items.length,
+          itemListElement: catalog.items.map((item, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            name: item.name,
+            url: item.url,
+            description: item.description
+          }))
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${canonicalUrl}#faq`,
+        mainEntity: [
+          {
+            "@type": "Question",
+            name: "Who can be listed on Tech in Nepal?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "Anything real and tech-related with a clear link to Nepal: software companies, startups, apps, government services, open-source projects, communities, blogs, and YouTube channels."
+            }
+          },
+          {
+            "@type": "Question",
+            name: "Does listing on Tech in Nepal cost anything?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "No — Tech in Nepal is completely free and open source."
+            }
+          },
+          {
+            "@type": "Question",
+            name: "How do I add a company, app, or resource to Tech in Nepal?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "Fill in the short submission form with a link, name, category, and one-line description using a free GitHub account. Once reviewed by a maintainer, it goes live within minutes."
+            }
+          },
+          {
+            "@type": "Question",
+            name: "How does search work on Tech in Nepal?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "Search runs 100% locally in your browser with zero tracking. It checks exact words first, then everyday topics in English, Roman Nepali, and Devanagari, and finally phonetic or close typo matches."
+            }
+          },
+          {
+            "@type": "Question",
+            name: "Can I reuse the Tech in Nepal directory listings or code?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "Yes, even commercially. Directory listings and catalog.json are licensed under CC BY 4.0 (credit Tech in Nepal and its contributors), and website code is MIT licensed."
+            }
+          }
+        ]
+      }
+    ]
   };
 
-  return JSON.stringify(payload).replaceAll("<", "\\u003c");
+  return serializeJsonLd(payload);
+}
+
+function renderSubpageStructuredData({ title, description, pageUrl, homeUrl, siteTitle, breadcrumbName, buildTime }) {
+  return serializeJsonLd({
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        name: title,
+        description,
+        url: pageUrl,
+        inLanguage: "en",
+        dateModified: buildTime.toISOString(),
+        isPartOf: { "@id": `${homeUrl}#website` }
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: siteTitle, item: homeUrl },
+          { "@type": "ListItem", position: 2, name: breadcrumbName, item: pageUrl }
+        ]
+      }
+    ]
+  });
 }
 
 function replaceTokens(template, tokens) {
@@ -599,7 +695,7 @@ const renderedHtml = replaceTokens(template, {
   DESCRIPTION: escapeHtml(config.description),
   QUICK_SEARCH_CHIPS: renderQuickSearchChips(),
   RECENT_LISTINGS: renderRecentListings(catalog, listingDates),
-  STRUCTURED_DATA: renderStructuredData(catalog, config, canonicalUrl),
+  STRUCTURED_DATA: renderStructuredData(catalog, config, canonicalUrl, buildTime),
   TOTAL_CATEGORIES: catalog.categories.length,
   TOTAL_LISTINGS: catalog.items.length,
   UPDATED_DATE: escapeHtml(fullDate.format(buildTime)),
@@ -610,6 +706,16 @@ const renderedAddPage = replaceTokens(addTemplate, {
   ...sharedTokens,
   ADD_PAGE_URL: escapeHtml(addPageUrl),
   ADD_SCRIPT_REVISION: assetRevision(addScriptSource),
+  ADD_STRUCTURED_DATA: renderSubpageStructuredData({
+    title: `Add a Listing — ${config.title} Directory`,
+    description:
+      "Submit a software company, startup, app, open-source project, or community to Nepal's technology directory.",
+    pageUrl: addPageUrl,
+    homeUrl: canonicalUrl,
+    siteTitle: config.title,
+    breadcrumbName: "Add a listing",
+    buildTime
+  }),
   ADD_STYLESHEET_REVISION: assetRevision(addStylesheetSource),
   CATEGORY_CHOICES: renderCategoryChoices(catalog.categories),
   DESCRIPTION_MAX
@@ -654,6 +760,16 @@ const renderedStatusPage = replaceTokens(statusTemplate, {
   STATUS_PAGE_URL: escapeHtml(statusPageUrl),
   STATUS_SCRIPT_REVISION: assetRevision(statusScriptSource + searchHelpersSource),
   STATUS_SECTIONS: renderStatusSections(catalog, linkStatus, config.repositoryUrl, buildTime),
+  STATUS_STRUCTURED_DATA: renderSubpageStructuredData({
+    title: `Status Page — Nepal Tech & .gov.np Link Health | ${config.title}`,
+    description:
+      "Automated 6-hour link availability checks for Nepal's technology directory, ISPs, apps, and official .gov.np portals.",
+    pageUrl: statusPageUrl,
+    homeUrl: canonicalUrl,
+    siteTitle: config.title,
+    breadcrumbName: "Status Page",
+    buildTime
+  }),
   STATUS_STYLESHEET_REVISION: assetRevision(statusStylesheetSource),
   TOTAL_LISTINGS: catalog.items.length,
   UNCONFIRMED_COUNT: unconfirmedCount,
@@ -720,9 +836,11 @@ await Promise.all([
     path.join(outputDirectory, "sitemap.xml"),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${escapeHtml(
       canonicalUrl
-    )}</loc></url>\n  <url><loc>${escapeHtml(addPageUrl)}</loc></url>\n  <url><loc>${escapeHtml(
+    )}</loc><lastmod>${buildTime.toISOString().slice(0, 10)}</lastmod></url>\n  <url><loc>${escapeHtml(
       statusPageUrl
-    )}</loc></url>\n</urlset>\n`
+    )}</loc><lastmod>${buildTime.toISOString().slice(0, 10)}</lastmod></url>\n  <url><loc>${escapeHtml(
+      addPageUrl
+    )}</loc><lastmod>${buildTime.toISOString().slice(0, 10)}</lastmod></url>\n</urlset>\n`
   )
 ]);
 

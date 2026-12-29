@@ -3,7 +3,24 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "README-driven static catalog for Nepal's technology ecosystem.",
+  "description": "Community-curated directory and static catalog of Nepal's technology ecosystem — software companies, startups, apps, ISPs, open source, and .gov.np portals.",
+  "homepage": "https://tech-in-nepal.sparsh.dev/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sparshrestha/tech-in-nepal.git"
+  },
+  "keywords": [
+    "nepal",
+    "tech-in-nepal",
+    "nepal-tech",
+    "awesome-list",
+    "nepal-startups",
+    "software-companies-nepal",
+    "gov-np",
+    "open-source-nepal",
+    "nepal-it-companies",
+    "directory"
+  ],
   "scripts": {
     "audit:http": "node scripts/audit-http-urls.mjs",
     "validate": "node scripts/validate-catalog.mjs",
