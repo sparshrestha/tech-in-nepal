@@ -2163,7 +2163,8 @@ body:has(.ask-drawer:not([hidden])) .back-to-top {
     gap: 10px;
   }
 
-  .nav-menu ~ .github-link {
+  .nav-menu ~ .github-link,
+  .nav-menu ~ .nav-status-link {
     display: none;
   }
 

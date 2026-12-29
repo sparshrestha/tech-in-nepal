@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mergeContributors, renderContributorsSvg } from "../scripts/contributors.mjs";
+import {
+  collectIssueContributors,
+  mergeContributors,
+  renderContributorsSvg
+} from "../scripts/contributors.mjs";
 
 test("credits commit authors and requesters once each, without bots", () => {
   const people = mergeContributors(
@@ -27,6 +31,53 @@ Co-authored-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.
     { id: 1, login: "owner" },
     { id: 2, login: "helper" },
     { id: 3, login: "requester" }
+  ]);
+});
+
+test("credits human issue authors and commenters while excluding bots and rejected issues", () => {
+  const issueUsers = collectIssueContributors(
+    [
+      {
+        url: "https://api.github.com/repos/x/y/issues/1",
+        state: "closed",
+        state_reason: "completed",
+        user: { id: 10, login: "opener", type: "User" }
+      },
+      {
+        url: "https://api.github.com/repos/x/y/issues/2",
+        state: "closed",
+        state_reason: "not_planned",
+        user: { id: 11, login: "spammer", type: "User" }
+      },
+      {
+        url: "https://api.github.com/repos/x/y/issues/3",
+        state: "closed",
+        state_reason: "completed",
+        pull_request: {},
+        user: { id: 12, login: "pr-bot", type: "Bot" }
+      }
+    ],
+    [
+      {
+        issue_url: "https://api.github.com/repos/x/y/issues/1",
+        user: { id: 13, login: "commenter", type: "User" }
+      },
+      {
+        issue_url: "https://api.github.com/repos/x/y/issues/2",
+        user: { id: 14, login: "rejected-commenter", type: "User" }
+      },
+      {
+        issue_url: "https://api.github.com/repos/x/y/issues/1",
+        user: { id: 41898282, login: "github-actions[bot]", type: "Bot" }
+      }
+    ]
+  );
+
+  const people = mergeContributors([{ id: 1, login: "owner", type: "User", contributions: 5 }], "", issueUsers);
+  assert.deepEqual(people, [
+    { id: 1, login: "owner" },
+    { id: 13, login: "commenter" },
+    { id: 10, login: "opener" }
   ]);
 });
 

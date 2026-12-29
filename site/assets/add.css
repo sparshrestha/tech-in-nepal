@@ -193,3 +193,9 @@
   padding-top: 20px;
   border-top: 1px solid var(--line);
 }
+
+@media (max-width: 720px) {
+  .site-nav > .github-link {
+    display: none;
+  }
+}

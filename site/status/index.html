@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Status Page — {{SITE_TITLE}}</title>
+    <meta
+      name="description"
+      content="Automated 6-hour link status checks for Nepal's technology directory and .gov.np portals."
+    />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="canonical" href="{{STATUS_PAGE_URL}}" />
+    <link rel="icon" href="{{ASSET_BASE}}/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap"
+    />
+    <link rel="stylesheet" href="{{ASSET_BASE}}/assets/catalog.css?v={{STYLESHEET_REVISION}}" />
+    <link rel="stylesheet" href="{{ASSET_BASE}}/assets/status.css?v={{STATUS_STYLESHEET_REVISION}}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Status Page — {{SITE_TITLE}}" />
+    <meta
+      property="og:description"
+      content="Automated 6-hour link status checks for Nepal's technology directory and .gov.np portals."
+    />
+    <meta property="og:url" content="{{STATUS_PAGE_URL}}" />
+    <meta property="og:image" content="{{OG_IMAGE_URL}}" />
+    <meta property="og:image:type" content="image/webp" />
+    <meta property="og:image:width" content="1774" />
+    <meta property="og:image:height" content="887" />
+    <meta property="og:image:alt" content="Tech in Nepal community-curated technology directory" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="{{OG_IMAGE_URL}}" />
+    <meta name="twitter:image:alt" content="Tech in Nepal community-curated technology directory" />
+    <script>
+      (() => {
+        let saved = null;
+        try {
+          saved = localStorage.getItem("tech-in-nepal-theme");
+        } catch {
+          // Storage can be unavailable in privacy-restricted browsing contexts.
+        }
+        const dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#status-list">Skip to status list</a>
+
+    <header class="site-header">
+      <div class="shell site-header__inner">
+        <a class="brand" href="{{ASSET_BASE}}/" aria-label="Tech in Nepal home">
+          <svg class="brand__mark" viewBox="0 0 40 40" aria-hidden="true">
+            <path d="M4 29 13.5 14 20 23l4.5-7L36 29" />
+            <path d="M9 29h22" />
+          </svg>
+          <span>Tech in Nepal</span>
+        </a>
+        <nav class="site-nav" aria-label="Primary navigation">
+          <a href="{{ASSET_BASE}}/">Directory</a>
+          <a class="is-active" href="{{ASSET_BASE}}/status/" aria-current="page">Status</a>
+          <a
+            class="github-link"
+            href="{{REPOSITORY_URL}}"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Tech in Nepal on GitHub"
+            data-github-repository="{{REPOSITORY_URL}}"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.88c-2.78.6-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.35 1.09 2.92.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02A9.6 9.6 0 0 1 12 6.52a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85V21c0 .27.18.58.69.48A10 10 0 0 0 12 2Z" /></svg>
+            <span class="github-link__stars" data-github-stars aria-hidden="true">
+              <span class="github-link__star">★</span>
+              <span data-github-star-count></span>
+            </span>
+          </a>
+          <a class="add-listing-link" href="{{ASSET_BASE}}/add/">Add listing</a>
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch color theme">
+            <svg class="theme-toggle__sun" viewBox="0 0 20 20" aria-hidden="true">
+              <circle cx="10" cy="10" r="3" /><path d="M10 1v2M10 17v2M1 10h2M17 10h2M3.6 3.6 5 5M15 15l1.4 1.4M16.4 3.6 15 5M5 15l-1.4 1.4" />
+            </svg>
+            <svg class="theme-toggle__moon" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M16.5 12.6A7 7 0 0 1 7.4 3.5a7 7 0 1 0 9.1 9.1Z" />
+            </svg>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="status-page">
+      <section class="status-hero">
+        <div class="shell">
+          <h1>Status Page</h1>
+          <p class="status-hero__lead">Checks every 6 hours.</p>
+          <p class="status-hero__meta">
+            <span data-checked-at="{{CHECKED_AT_ISO}}">{{CHECKED_AT_LABEL}}</span>
+          </p>
+
+          {{STATUS_LOCAL_NOTICE}}
+
+          <div class="status-summary" role="group" aria-label="Summary counts">
+            <button class="status-kpi" type="button" data-status-filter="reachable" aria-pressed="false">
+              <span class="status-kpi__head">
+                <span class="status-dot status-dot--reachable" aria-hidden="true"></span>
+                <span>Available</span>
+              </span>
+              <strong class="status-kpi__value">{{REACHABLE_COUNT}}</strong>
+              <span class="status-kpi__sub">HTTP 2xx</span>
+            </button>
+            <button class="status-kpi" type="button" data-status-filter="unconfirmed" aria-pressed="false">
+              <span class="status-kpi__head">
+                <span class="status-dot status-dot--unconfirmed" aria-hidden="true"></span>
+                <span>Unconfirmed</span>
+              </span>
+              <strong class="status-kpi__value">{{UNCONFIRMED_COUNT}}</strong>
+              <span class="status-kpi__sub">Blocked or timed out</span>
+            </button>
+            <button class="status-kpi" type="button" data-status-filter="broken" aria-pressed="false">
+              <span class="status-kpi__head">
+                <span class="status-dot status-dot--broken" aria-hidden="true"></span>
+                <span>Broken</span>
+              </span>
+              <strong class="status-kpi__value">{{BROKEN_COUNT}}</strong>
+              <span class="status-kpi__sub">404, DNS, or TLS</span>
+            </button>
+            <button class="status-kpi" type="button" data-status-filter="http" aria-pressed="false">
+              <span class="status-kpi__head">
+                <span class="status-dot status-dot--https" aria-hidden="true"></span>
+                <span>HTTPS</span>
+              </span>
+              <strong class="status-kpi__value">{{HTTPS_PERCENT}}%</strong>
+              <span class="status-kpi__sub">{{LEGACY_HTTP_COUNT}} HTTP {{LEGACY_HTTP_LABEL}}</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="status-toolbar" data-status-toolbar>
+        <div class="shell status-toolbar__inner">
+          <div class="search-field">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="m13 13 4 4" /></svg>
+            <label class="visually-hidden" for="status-search">Filter status list</label>
+            <input
+              id="status-search"
+              type="search"
+              placeholder="Filter by site, domain, or category…"
+              autocomplete="off"
+              data-status-search
+            />
+            <kbd data-status-shortcut>/</kbd>
+          </div>
+
+          <div class="status-filters" role="group" aria-label="Filter by health state">
+            <button class="status-pill is-active" type="button" data-status-filter="all" aria-pressed="true">
+              All <span>{{TOTAL_LISTINGS}}</span>
+            </button>
+            <button class="status-pill" type="button" data-status-filter="gov" aria-pressed="false">
+              Official .gov.np <span>{{GOV_COUNT}}</span>
+            </button>
+            <button class="status-pill" type="button" data-status-filter="broken" aria-pressed="false">
+              Broken <span>{{BROKEN_COUNT}}</span>
+            </button>
+            <button class="status-pill" type="button" data-status-filter="unconfirmed" aria-pressed="false">
+              Unconfirmed <span>{{UNCONFIRMED_COUNT}}</span>
+            </button>
+            <button class="status-pill" type="button" data-status-filter="http" aria-pressed="false">
+              Legacy HTTP <span>{{LEGACY_HTTP_COUNT}}</span>
+            </button>
+          </div>
+
+          <div class="directory-tools__status" data-status-bar hidden>
+            <p class="search-status" aria-live="polite" data-status-result-text></p>
+            <button class="clear-filters" type="button" data-status-clear>Clear filters</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="status-directory" id="status-list">
+        <div class="shell">
+          <div class="status-legend" aria-label="Status legend">
+            <span><i class="status-dot status-dot--reachable" aria-hidden="true"></i> Available</span>
+            <span><i class="status-dot status-dot--unconfirmed" aria-hidden="true"></i> Unconfirmed</span>
+            <span><i class="status-dot status-dot--broken" aria-hidden="true"></i> Broken</span>
+            <span><i class="status-dot status-dot--pending" aria-hidden="true"></i> Pending</span>
+            <span class="status-legend__history">{{HISTORY_CAPTION}}</span>
+          </div>
+
+          <div class="status-groups" data-status-groups>
+            {{STATUS_SECTIONS}}
+          </div>
+
+          <div class="empty-state" data-status-empty hidden>
+            <p class="empty-state__label">No matches</p>
+            <h2>No listings match this filter.</h2>
+            <p class="empty-state__hint">Try clearing your search or switching status filters.</p>
+            <div class="empty-state__actions">
+              <button type="button" data-status-clear>Clear filters</button>
+            </div>
+          </div>
+
+          <section class="status-methodology" aria-labelledby="methodology-heading">
+            <h2 id="methodology-heading">How automated checks work</h2>
+            <ul>
+              <li><strong>Every 6 hours:</strong> Links are checked automatically; failures re-check after 5 seconds.</li>
+              <li><strong>Unconfirmed:</strong> Geo-blocked or throttled sites (including some <code>.gov.np</code> portals) may still work in Nepal.</li>
+              <li><strong>7-day removal:</strong> Links broken for 7 days open a review issue on GitHub.</li>
+            </ul>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell site-footer__inner">
+        <div>
+          <a class="brand brand--footer" href="{{ASSET_BASE}}/">
+            <svg class="brand__mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 29 13.5 14 20 23l4.5-7L36 29" /><path d="M9 29h22" /></svg>
+            <span>Tech in Nepal</span>
+          </a>
+          <p>
+            A curated list of startups, companies, products, communities in Nepal's technology ecosystem.<br />
+            Made by <a href="https://sparsh.dev" target="_blank" rel="noopener noreferrer">sparshrestha</a>
+          </p>
+        </div>
+        <div class="site-footer__links">
+          <a href="{{ASSET_BASE}}/">Directory</a>
+          <a href="{{ASSET_BASE}}/status/">Status</a>
+          <a href="{{REPOSITORY_URL}}">GitHub repository</a>
+          <a href="{{ASSET_BASE}}/catalog.json">Catalog JSON</a>
+        </div>
+        <p class="site-footer__copyright">
+          © {{YEAR}} Tech in Nepal contributors · Updated {{UPDATED_DATE}} · Checked every 6 hours
+        </p>
+      </div>
+    </footer>
+
+    <script type="module" src="{{ASSET_BASE}}/assets/main.js?v={{SCRIPT_REVISION}}"></script>
+    <script type="module" src="{{ASSET_BASE}}/assets/status.js?v={{STATUS_SCRIPT_REVISION}}"></script>
+  </body>
+</html>

@@ -1,11 +1,12 @@
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { DESCRIPTION_MAX } from "../site/assets/listing-rules.js";
-import { QUICK_SEARCHES } from "../site/assets/search-helpers.js";
+import { DESCRIPTION_MAX, formatIssueBody, issueTitle } from "../site/assets/listing-rules.js";
+import { isOfficialGovDomain, QUICK_SEARCHES } from "../site/assets/search-helpers.js";
 import { catalogSummary, parseCatalog, validateCatalog } from "./catalog.mjs";
 import { categoryMeta, renderCategoryIcon } from "./category-meta.mjs";
 import { avatarUrl, renderContributorsSvg } from "./contributors.mjs";
+import { CODE_STATES } from "./link-status.mjs";
 import { loadListingDates } from "./listing-dates.mjs";
 import { escapeHtml, INITIAL_VISIBLE_CARDS, renderCard, renderMonogram } from "./render-card.mjs";
 import { renderBadgeSvg } from "./badge-svg.mjs";
@@ -21,6 +22,15 @@ const fullDate = new Intl.DateTimeFormat("en-GB", {
   year: "numeric",
   timeZone: "UTC"
 });
+const fullDateTimeUtc = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "UTC"
+});
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const outputDirectory = path.join(root, "_site");
@@ -267,6 +277,190 @@ function renderCategorySections(categories, linkStatus, dates, now) {
     .join("");
 }
 
+function buildUpdateIssueUrl(repositoryUrl, item, note) {
+  const fields = {
+    changeType: "Update a listing",
+    existingUrl: item.url,
+    name: item.name,
+    url: item.url.startsWith("http://") ? item.url.replace(/^http:\/\//i, "https://") : item.url,
+    category: item.category,
+    description: note
+  };
+  const query = new URLSearchParams({
+    title: issueTitle(fields) || `Update listing: ${item.name}`,
+    body: formatIssueBody(fields)
+  });
+  return `${repositoryUrl}/issues/new?${query}`;
+}
+
+function resolveItemCheck(item, linkStatus) {
+  const check = linkStatus.checks?.[item.url];
+  const failure = linkStatus.failures?.[item.url];
+  if (check) {
+    return {
+      state: check.state,
+      status: check.status ?? null,
+      ms: check.ms ?? null,
+      https: Boolean(check.https),
+      redirectsToHttps: Boolean(check.redirectsToHttps),
+      note: check.note ?? "",
+      since: failure?.since ?? null
+    };
+  }
+  if (failure?.reason) {
+    return {
+      state: "broken",
+      status: null,
+      ms: null,
+      https: item.url.startsWith("https://"),
+      redirectsToHttps: false,
+      note: failure.reason,
+      since: failure.since ?? null
+    };
+  }
+  return {
+    state: "pending",
+    status: null,
+    ms: null,
+    https: item.url.startsWith("https://"),
+    redirectsToHttps: false,
+    note: "",
+    since: null
+  };
+}
+
+function renderSparkbar(historyStr, historyDays) {
+  if (!historyDays || historyDays.length === 0) return "";
+  const padded = String(historyStr ?? "").slice(-historyDays.length).padStart(historyDays.length, ".");
+  const labels = {
+    reachable: "Available",
+    unconfirmed: "Unconfirmed",
+    broken: "Broken",
+    pending: "Pending"
+  };
+
+  const ticks = historyDays
+    .map((day, idx) => {
+      const ch = padded[idx] || ".";
+      const state = CODE_STATES[ch] ?? "pending";
+      const cls = ch === "." ? "p" : ch;
+      return `<span class="sparkbar__tick sparkbar__tick--${cls}" title="${escapeHtml(day)}: ${labels[state]}"></span>`;
+    })
+    .join("");
+
+  return `<span class="sparkbar" aria-label="${historyDays.length}-day check history">${ticks}</span>`;
+}
+
+function friendlyCheckNote(note) {
+  const raw = String(note ?? "").replace(/\s+/g, " ").trim();
+  if (!raw) return "";
+  if (/operation was aborted|timeout/i.test(raw)) return "Timed out (10s)";
+  if (/ssl\/tls alert|handshake failure|ssl routines/i.test(raw)) return "TLS handshake blocked";
+  if (/^HTTP \d{3}$/.test(raw)) return raw;
+  return raw.replace(/^fetch failed:\s*/i, "").slice(0, 90);
+}
+
+function renderStatusSections(catalog, linkStatus, repositoryUrl, now) {
+  const orderedCategories = [
+    ...catalog.categories.filter((category) => category.name === "Government Services"),
+    ...catalog.categories.filter((category) => category.name !== "Government Services")
+  ];
+  const historyDays = Array.isArray(linkStatus.historyDays) ? linkStatus.historyDays : [];
+
+  return orderedCategories
+    .map((category) => {
+      const isSpotlight = category.name === "Government Services";
+      const meta = categoryMetaFor(category);
+      let reachableCount = 0;
+
+      const rowsHtml = category.items
+        .map((item) => {
+          const check = resolveItemCheck(item, linkStatus);
+          if (check.state === "reachable") reachableCount += 1;
+
+          const isGov = isOfficialGovDomain(item.url);
+          const legacyHttp = !check.https;
+          const brokenDays =
+            check.state === "broken" && check.since
+              ? Math.max(1, Math.floor((now.getTime() - Date.parse(check.since)) / DAY_MS))
+              : 0;
+
+          let stateLabel = "Pending";
+          let noteText = "Pending next check";
+          if (check.state === "reachable") {
+            stateLabel = check.status ? `${check.status} OK` : "Available";
+            noteText = check.ms !== null ? `${check.ms} ms` : "Responded";
+          } else if (check.state === "unconfirmed") {
+            stateLabel = "Unconfirmed";
+            const cleanNote = friendlyCheckNote(check.note);
+            noteText = cleanNote
+              ? `${cleanNote} · may work in Nepal`
+              : "Blocked or timed out";
+          } else if (check.state === "broken") {
+            stateLabel = brokenDays > 0 ? `Broken (${brokenDays}d)` : "Broken";
+            noteText = friendlyCheckNote(check.note) || "Check failed";
+          }
+
+          const govTag = isGov ? `<span class="listing-card__verified">Official .gov.np</span>` : "";
+          const httpTag = legacyHttp
+            ? `<span class="status-row__tag">${check.redirectsToHttps ? "HTTP → HTTPS" : "HTTP only"}</span>`
+            : "";
+          const actionHtml =
+            check.state === "broken"
+              ? `<a class="status-row__action" href="${escapeHtml(
+                  buildUpdateIssueUrl(repositoryUrl, item, `Broken link reported on /status/: ${check.note || "check failed"}.`)
+                )}" target="_blank" rel="noopener noreferrer">Fix link</a>`
+              : legacyHttp
+                ? `<a class="status-row__action" href="${escapeHtml(
+                    buildUpdateIssueUrl(repositoryUrl, item, "Upgrade legacy HTTP URL to HTTPS.")
+                  )}" target="_blank" rel="noopener noreferrer">Use HTTPS</a>`
+                : `<span></span>`;
+
+          const searchData = [item.name, item.domain, item.category, check.state, check.note].join(" ");
+          const sparkbar = renderSparkbar(linkStatus.history?.[item.url], historyDays);
+
+          return `
+              <li
+                class="status-row"
+                data-status-row
+                data-state="${escapeHtml(check.state)}"
+                data-is-gov="${isGov ? "true" : "false"}"
+                data-legacy-http="${legacyHttp ? "true" : "false"}"
+                data-search="${escapeHtml(searchData)}"
+              >
+                <span class="status-dot status-dot--${escapeHtml(check.state)}" aria-hidden="true"></span>
+                <div class="status-row__identity">
+                  <a class="status-row__name" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.name)}</a>
+                  <span class="status-row__domain">${escapeHtml(item.domain)}</span>
+                  ${govTag}${httpTag}
+                </div>
+                <div class="status-row__detail">
+                  <span class="status-row__state status-row__state--${escapeHtml(check.state)}">${escapeHtml(stateLabel)}</span>
+                  <span class="status-row__note" title="${escapeHtml(noteText)}">${escapeHtml(noteText)}</span>
+                </div>
+                ${sparkbar}
+                ${actionHtml}
+              </li>`;
+        })
+        .join("");
+
+      const hasChecks = Boolean(linkStatus.checks && Object.keys(linkStatus.checks).length > 0);
+      const countText = hasChecks
+        ? `${reachableCount}/${category.items.length} available`
+        : `${category.items.length} ${category.items.length === 1 ? "listing" : "listings"}`;
+
+      return `
+          <section class="status-section${isSpotlight ? " status-section--spotlight" : ""}" data-status-section>
+            <div class="status-section__head">
+              <h2>${renderCategoryIcon(meta.icon)} ${escapeHtml(isSpotlight ? "Government Services (.gov.np)" : category.name)}</h2>
+              <span class="status-section__count">${escapeHtml(countText)}</span>
+            </div>
+            <ul class="status-list">${rowsHtml}</ul>
+          </section>`;
+    })
+    .join("");
+}
+
 // llms.txt (https://llmstxt.org): a short Markdown map of the site for AI tools.
 function renderLlmsText(catalog, config, siteUrl) {
   const categories = catalog.categories.map((category) => {
@@ -285,6 +479,8 @@ The directory has ${catalog.items.length} listings in ${catalog.categories.lengt
 ## Data
 
 - [Catalog JSON](${siteUrl}catalog.json): every listing, grouped by category
+- [Link health status](${siteUrl}status/): automated 6-hour reachability checks including official .gov.np portals
+- [Raw link status JSON](${siteUrl}link-status.json): latest check results and 30-day rolling history
 - [Source list](${config.repositoryUrl}/blob/main/README.md): the same listings in Markdown, and the source of truth
 
 ## Categories
@@ -339,7 +535,10 @@ const [
   listingRulesSource,
   addTemplate,
   addStylesheetSource,
-  addScriptSource
+  addScriptSource,
+  statusTemplate,
+  statusStylesheetSource,
+  statusScriptSource
 ] = await Promise.all([
   readFile(path.join(root, "README.md"), "utf8"),
   readFile(path.join(sourceDirectory, "index.html"), "utf8"),
@@ -350,7 +549,10 @@ const [
   readFile(path.join(sourceDirectory, "assets/listing-rules.js"), "utf8"),
   readFile(path.join(sourceDirectory, "add/index.html"), "utf8"),
   readFile(path.join(sourceDirectory, "assets/add.css"), "utf8"),
-  readFile(path.join(sourceDirectory, "assets/add.js"), "utf8")
+  readFile(path.join(sourceDirectory, "assets/add.js"), "utf8"),
+  readFile(path.join(sourceDirectory, "status/index.html"), "utf8"),
+  readFile(path.join(sourceDirectory, "assets/status.css"), "utf8"),
+  readFile(path.join(sourceDirectory, "assets/status.js"), "utf8")
 ]);
 
 const config = JSON.parse(configSource);
@@ -374,6 +576,7 @@ const basePath = normalizeBasePath(process.env.BASE_PATH ?? config.basePath);
 const siteOrigin = (process.env.SITE_ORIGIN ?? config.url).replace(/\/+$/, "");
 const canonicalUrl = joinUrl(siteOrigin, basePath);
 const addPageUrl = joinUrl(siteOrigin, basePath, "add/");
+const statusPageUrl = joinUrl(siteOrigin, basePath, "status/");
 const socialImageUrl = joinUrl(siteOrigin, basePath, "assets/tech-in-nepal-readme-hero.webp");
 const assetBase = basePath;
 const sharedTokens = {
@@ -412,6 +615,52 @@ const renderedAddPage = replaceTokens(addTemplate, {
   DESCRIPTION_MAX
 });
 
+const statusRecords = catalog.items.map((item) => ({
+  item,
+  check: resolveItemCheck(item, linkStatus)
+}));
+const hasLiveStatus = Boolean(linkStatus.checks && Object.keys(linkStatus.checks).length > 0);
+const reachableCount = statusRecords.filter(({ check }) => check.state === "reachable").length;
+const unconfirmedCount = statusRecords.filter(({ check }) => check.state === "unconfirmed").length;
+const brokenCount = statusRecords.filter(({ check }) => check.state === "broken").length;
+const legacyHttpCount = statusRecords.filter(({ check }) => !check.https).length;
+const govCount = catalog.items.filter((item) => isOfficialGovDomain(item.url)).length;
+const httpsPercent = catalog.items.length
+  ? Math.round(((catalog.items.length - legacyHttpCount) / catalog.items.length) * 100)
+  : 100;
+const checkedDate = linkStatus.checkedAt ? new Date(linkStatus.checkedAt) : null;
+const hasCheckedDate = Boolean(checkedDate && !Number.isNaN(checkedDate.getTime()));
+const historyDaysCount = Array.isArray(linkStatus.historyDays) ? linkStatus.historyDays.length : 0;
+
+const renderedStatusPage = replaceTokens(statusTemplate, {
+  ...sharedTokens,
+  BROKEN_COUNT: brokenCount,
+  CHECKED_AT_ISO: hasCheckedDate ? escapeHtml(checkedDate.toISOString()) : "",
+  CHECKED_AT_LABEL: hasCheckedDate
+    ? `Last checked ${escapeHtml(fullDateTimeUtc.format(checkedDate))} UTC`
+    : "Live checks populate on the 6-hour automated build",
+  GOV_COUNT: govCount,
+  HISTORY_CAPTION:
+    historyDaysCount > 0
+      ? `${historyDaysCount}-day history`
+      : "30-day history",
+  HTTPS_PERCENT: httpsPercent,
+  LEGACY_HTTP_COUNT: legacyHttpCount,
+  LEGACY_HTTP_LABEL: legacyHttpCount === 1 ? "link" : "links",
+  REACHABLE_COUNT: reachableCount,
+  STATUS_LOCAL_NOTICE: hasLiveStatus
+    ? ""
+    : `<p class="status-local-notice"><strong>Local build preview:</strong> no <code>LINK_STATUS_FILE</code> was passed. Run <code>npm run audit:http -- --output=/tmp/link-status.json</code> and rebuild with <code>LINK_STATUS_FILE=/tmp/link-status.json npm run build</code> to inspect live check results.</p>`,
+  STATUS_PAGE_URL: escapeHtml(statusPageUrl),
+  STATUS_SCRIPT_REVISION: assetRevision(statusScriptSource + searchHelpersSource),
+  STATUS_SECTIONS: renderStatusSections(catalog, linkStatus, config.repositoryUrl, buildTime),
+  STATUS_STYLESHEET_REVISION: assetRevision(statusStylesheetSource),
+  TOTAL_LISTINGS: catalog.items.length,
+  UNCONFIRMED_COUNT: unconfirmedCount,
+  UPDATED_DATE: escapeHtml(fullDate.format(buildTime)),
+  YEAR: buildTime.getUTCFullYear()
+});
+
 const stats = [
   [catalog.items.length, "listings"],
   [catalog.categories.length, "categories"],
@@ -438,6 +687,7 @@ const publicCatalog = {
 
 await rm(outputDirectory, { recursive: true, force: true });
 await mkdir(path.join(outputDirectory, "add"), { recursive: true });
+await mkdir(path.join(outputDirectory, "status"), { recursive: true });
 await cp(path.join(sourceDirectory, "assets"), path.join(outputDirectory, "assets"), {
   recursive: true
 });
@@ -449,6 +699,7 @@ await cp(
 await Promise.all([
   writeFile(path.join(outputDirectory, "index.html"), renderedHtml),
   writeFile(path.join(outputDirectory, "add/index.html"), renderedAddPage),
+  writeFile(path.join(outputDirectory, "status/index.html"), renderedStatusPage),
   writeFile(path.join(outputDirectory, "catalog.json"), `${JSON.stringify(publicCatalog, null, 2)}\n`),
   // Read back by the next link check to tell how long each link has been broken.
   writeFile(path.join(outputDirectory, "link-status.json"), `${JSON.stringify(linkStatus, null, 2)}\n`),
@@ -469,7 +720,9 @@ await Promise.all([
     path.join(outputDirectory, "sitemap.xml"),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${escapeHtml(
       canonicalUrl
-    )}</loc></url>\n  <url><loc>${escapeHtml(addPageUrl)}</loc></url>\n</urlset>\n`
+    )}</loc></url>\n  <url><loc>${escapeHtml(addPageUrl)}</loc></url>\n  <url><loc>${escapeHtml(
+      statusPageUrl
+    )}</loc></url>\n</urlset>\n`
   )
 ]);
 

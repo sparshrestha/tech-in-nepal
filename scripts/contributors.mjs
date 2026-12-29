@@ -1,6 +1,6 @@
 // Collects everyone to credit, for the site footer and the image in README.md:
-// commit authors from the GitHub API, plus people named in Co-authored-by lines,
-// which is how /approve credits whoever opened the listing request.
+// commit authors from the GitHub API, Co-authored-by lines in git history,
+// and human users who opened completed issues or commented on issues.
 //
 //   node scripts/contributors.mjs --output=contributors.json
 //
@@ -16,13 +16,56 @@ const CO_AUTHOR = /^Co-authored-by:.*<(\d+)\+([a-z\d-]+)@users\.noreply\.github\
 const AVATAR_TYPES = new Set(["image/gif", "image/jpeg", "image/png", "image/webp"]);
 const REQUEST_TIMEOUT = 15_000;
 
-/** Merges API contributors with co-authors found in commit messages, most active first. */
-export function mergeContributors(apiContributors, commitMessages) {
+function isHumanUser(user) {
+  return Boolean(
+    user &&
+      typeof user.id === "number" &&
+      typeof user.login === "string" &&
+      user.type === "User" &&
+      !user.login.endsWith("[bot]")
+  );
+}
+
+/**
+ * Extracts human issue authors (from closed issues not marked "not_planned")
+ * and human commenters on non-rejected issues.
+ */
+export function collectIssueContributors(issues = [], comments = []) {
+  const rejectedIssueUrls = new Set(
+    issues
+      .filter((issue) => !issue.pull_request && issue.state === "closed" && issue.state_reason === "not_planned")
+      .map((issue) => issue.url)
+      .filter(Boolean)
+  );
+
+  const users = [];
+  for (const issue of issues) {
+    if (issue.pull_request || issue.state !== "closed" || issue.state_reason === "not_planned") continue;
+    if (isHumanUser(issue.user)) users.push({ id: issue.user.id, login: issue.user.login });
+  }
+
+  for (const comment of comments) {
+    if (comment.issue_url && rejectedIssueUrls.has(comment.issue_url)) continue;
+    if (isHumanUser(comment.user)) users.push({ id: comment.user.id, login: comment.user.login });
+  }
+
+  return users;
+}
+
+/** Merges API contributors, git co-authors, and issue participants, most active first. */
+export function mergeContributors(apiContributors, commitMessages, issueUsers = []) {
   const people = new Map();
   for (const { id, login, type, contributions } of apiContributors) {
-    if (type === "User") people.set(id, { id, login, count: contributions });
+    if (type === "User" && !login.endsWith("[bot]")) {
+      people.set(id, { id, login, count: contributions });
+    }
   }
   for (const [, id, login] of commitMessages.matchAll(CO_AUTHOR)) {
+    const person = people.get(Number(id)) ?? { id: Number(id), login, count: 0 };
+    person.count += 1;
+    people.set(person.id, person);
+  }
+  for (const { id, login } of issueUsers) {
     const person = people.get(Number(id)) ?? { id: Number(id), login, count: 0 };
     person.count += 1;
     people.set(person.id, person);
@@ -76,6 +119,23 @@ async function fetchAvatar(contributor) {
   }
 }
 
+async function fetchPaginated(endpoint, headers) {
+  const items = [];
+  const separator = endpoint.includes("?") ? "&" : "?";
+  for (let page = 1; ; page += 1) {
+    const response = await fetch(`${endpoint}${separator}per_page=100&page=${page}`, {
+      headers,
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT)
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status} for ${endpoint}`);
+    const batch = await response.json();
+    if (!Array.isArray(batch)) break;
+    items.push(...batch);
+    if (batch.length < 100) break;
+  }
+  return items;
+}
+
 async function main() {
   const outputPath = process.argv.find((argument) => argument.startsWith("--output="))?.slice(9);
   if (!outputPath) {
@@ -87,27 +147,25 @@ async function main() {
   const config = JSON.parse(await readFile(path.join(root, "site.config.json"), "utf8"));
   const repository = new URL(config.repositoryUrl).pathname;
   const { GITHUB_API_URL = "https://api.github.com", GITHUB_TOKEN } = process.env;
+  const headers = {
+    Accept: "application/vnd.github+json",
+    "User-Agent": "tech-in-nepal-contributors/1.0",
+    ...(GITHUB_TOKEN && { Authorization: `Bearer ${GITHUB_TOKEN}` })
+  };
 
-  const apiContributors = [];
-  for (let page = 1; ; page += 1) {
-    const response = await fetch(`${GITHUB_API_URL}/repos${repository}/contributors?per_page=100&page=${page}`, {
-      headers: {
-        Accept: "application/vnd.github+json",
-        ...(GITHUB_TOKEN && { Authorization: `Bearer ${GITHUB_TOKEN}` })
-      },
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT)
-    });
-    if (!response.ok) throw new Error(`Could not list contributors: HTTP ${response.status}`);
-    const batch = await response.json();
-    apiContributors.push(...batch);
-    if (batch.length < 100) break;
-  }
+  const [apiContributors, closedIssues, issueComments] = await Promise.all([
+    fetchPaginated(`${GITHUB_API_URL}/repos${repository}/contributors`, headers),
+    fetchPaginated(`${GITHUB_API_URL}/repos${repository}/issues?state=closed`, headers),
+    fetchPaginated(`${GITHUB_API_URL}/repos${repository}/issues/comments`, headers)
+  ]);
 
   const { stdout: messages } = await promisify(execFile)("git", ["log", "--format=%B"], {
     cwd: root,
     maxBuffer: 64 * 1024 * 1024
   });
-  const contributors = mergeContributors(apiContributors, messages);
+
+  const issueUsers = collectIssueContributors(closedIssues, issueComments);
+  const contributors = mergeContributors(apiContributors, messages, issueUsers);
   const avatars = await Promise.all(contributors.map(fetchAvatar));
   const output = contributors.map((contributor, index) => ({ ...contributor, avatar: avatars[index] }));
 

@@ -1,9 +1,10 @@
 import { readFile, writeFile } from "node:fs/promises";
+import { performance } from "node:perf_hooks";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { parseCatalog } from "./catalog.mjs";
-import { brokenReason, trackFailures } from "./link-status.mjs";
+import { brokenReason, buildLinkStatusPayload } from "./link-status.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const readme = await readFile(path.join(root, "README.md"), "utf8");
@@ -26,23 +27,29 @@ function describeError(error) {
 }
 
 // The live site carries the previous check's results, so no separate storage is needed.
-async function loadPreviousFailures() {
+async function loadPreviousStatus() {
   const config = JSON.parse(await readFile(path.join(root, "site.config.json"), "utf8"));
   const url = `${config.url}${config.basePath}/link-status.json`;
 
   try {
     const response = await fetch(url, { signal: AbortSignal.timeout(requestTimeout) });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    return (await response.json()).failures ?? {};
+    const payload = await response.json();
+    return {
+      failures: payload.failures ?? {},
+      history: payload.history ?? {},
+      historyDays: payload.historyDays ?? []
+    };
   } catch (error) {
     console.log(`\nNo previous results from ${url} (${describeError(error)}). Counting starts today.`);
-    return {};
+    return { failures: {}, history: {}, historyDays: [] };
   }
 }
 
 async function inspectLink(listing) {
   let currentUrl = new URL(listing.url);
   const chain = [];
+  const startedAt = performance.now();
 
   try {
     for (let redirect = 0; redirect <= redirectLimit; redirect += 1) {
@@ -75,6 +82,8 @@ async function inspectLink(listing) {
       return {
         listing,
         chain,
+        status: response.status,
+        ms: Math.round(performance.now() - startedAt),
         error: response.status >= 300 ? `HTTP ${response.status}` : undefined,
         reason: brokenReason({ status: response.status }),
         finalUrl: currentUrl.toString(),
@@ -85,6 +94,8 @@ async function inspectLink(listing) {
     return {
       listing,
       chain,
+      status: chain.at(-1)?.status ?? null,
+      ms: Math.round(performance.now() - startedAt),
       error: `exceeded ${redirectLimit} redirects`,
       finalUrl: currentUrl.toString(),
       redirectsToHttps: false
@@ -93,6 +104,8 @@ async function inspectLink(listing) {
     return {
       listing,
       chain,
+      status: chain.at(-1)?.status ?? null,
+      ms: Math.round(performance.now() - startedAt),
       error: describeError(error),
       reason: brokenReason({ errorCode: error.cause?.code }),
       finalUrl: currentUrl.toString(),
@@ -160,13 +173,18 @@ reportFailures("Broken, marked on the site", broken);
 reportFailures("Could not check, not marked", unconfirmed);
 
 if (outputPath) {
-  const status = {
-    failures: trackFailures(
-      results.map(({ listing, reason, error }) => ({ url: listing.url, reason, inconclusive: Boolean(error) })),
-      await loadPreviousFailures(),
-      new Date()
-    )
-  };
+  const status = buildLinkStatusPayload(
+    results.map(({ listing, status: httpStatus, ms, reason, error, redirectsToHttps }) => ({
+      url: listing.url,
+      status: httpStatus,
+      ms,
+      reason,
+      error,
+      redirectsToHttps
+    })),
+    await loadPreviousStatus(),
+    new Date()
+  );
 
   await writeFile(outputPath, `${JSON.stringify(status, null, 2)}\n`);
 }
